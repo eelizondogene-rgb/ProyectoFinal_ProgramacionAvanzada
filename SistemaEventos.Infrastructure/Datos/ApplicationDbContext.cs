@@ -67,7 +67,7 @@ namespace SistemaEventos.Infrastructure.Datos
                     .IsRequired()
                     .HasMaxLength(150);
 
-                entity.Property(e => e.FechaEvento);
+                entity.Property(e => e.FechaEvento).IsRequired();
 
                 entity.Property(e => e.Capacidad)
                     .IsRequired();
@@ -75,7 +75,8 @@ namespace SistemaEventos.Infrastructure.Datos
                 entity.Property(e => e.PrecioEntrada)
                     .IsRequired();
 
-                entity.Property(e => e.FechaCreacion);
+                entity.Property(e => e.BannerUrl).IsRequired().HasMaxLength(500);
+                entity.Property(e => e.FechaCreacion).IsRequired();
             });
 
             modelBuilder.ApplyConfiguration(new AsientoConfiguracion());

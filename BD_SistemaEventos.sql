@@ -195,3 +195,17 @@ END;
 
 COMMIT;
 GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (SELECT * FROM [__EFMigrationsHistory] WHERE [MigrationId] = N'20261103020000_CompletarDatosEvento')
+BEGIN
+    ALTER TABLE [Eventos] ADD [BannerUrl] nvarchar(500) NOT NULL CONSTRAINT [DF_Eventos_BannerUrl] DEFAULT N'';
+    UPDATE [Eventos] SET [FechaEvento] = DATEADD(day, 1, GETDATE()) WHERE [FechaEvento] IS NULL;
+    UPDATE [Eventos] SET [FechaCreacion] = GETDATE() WHERE [FechaCreacion] IS NULL;
+    ALTER TABLE [Eventos] ALTER COLUMN [FechaEvento] datetime2 NOT NULL;
+    ALTER TABLE [Eventos] ALTER COLUMN [FechaCreacion] datetime2 NOT NULL;
+END;
+IF NOT EXISTS (SELECT * FROM [__EFMigrationsHistory] WHERE [MigrationId] = N'20261103020000_CompletarDatosEvento')
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion]) VALUES (N'20261103020000_CompletarDatosEvento', N'10.0.14');
+COMMIT;
+GO
