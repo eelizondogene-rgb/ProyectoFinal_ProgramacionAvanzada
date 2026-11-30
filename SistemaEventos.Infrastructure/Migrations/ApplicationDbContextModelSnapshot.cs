@@ -113,6 +113,11 @@ namespace SistemaEventos.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BannerUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("Capacidad")
                         .HasColumnType("int");
 
@@ -121,10 +126,10 @@ namespace SistemaEventos.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<DateTime?>("FechaCreacion")
+                    b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("FechaEvento")
+                    b.Property<DateTime>("FechaEvento")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Lugar")
