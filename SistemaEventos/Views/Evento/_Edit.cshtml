@@ -4,6 +4,7 @@
     <div class="modal-dialog modal-dialog-centered vehicle-modal-dialog">
         <div class="modal-content vehicle-modal">
             <form id="formEditarEvento" asp-controller="Evento" asp-action="ActualizarEvento" method="post">
+                @Html.AntiForgeryToken()
                 <div class="modal-header vehicle-modal-header">
                     <div class="vehicle-modal-heading">
                         <span class="vehicle-modal-icon"><i class="bi bi-pencil-square"></i></span>
@@ -18,11 +19,21 @@
                 <div class="modal-body vehicle-modal-body">
                     <input asp-for="Id" type="hidden" />
                     <div class="vehicle-field mb-3">
+                        <label asp-for="FechaEvento" class="form-label">Fecha del evento</label>
+                        <input asp-for="FechaEvento" type="datetime-local" class="form-control" required />
+                        <span asp-validation-for="FechaEvento" class="text-danger"></span>
+                    </div>
+                    <div class="vehicle-field mb-3">
                         <label asp-for="Nombre" class="form-label">Nombre</label>
                         <div class="vehicle-control">
                             <i class="bi bi-card-text" aria-hidden="true"></i>
                             <input asp-for="Nombre" class="form-control" placeholder="Ej. Concierto de rock" maxlength="100" autocomplete="off" required />
                         </div>
+                    <div class="vehicle-field mb-3">
+                        <label asp-for="BannerUrl" class="form-label">Banner o imagen (URL)</label>
+                        <input asp-for="BannerUrl" class="form-control" maxlength="500" required />
+                        <span asp-validation-for="BannerUrl" class="text-danger"></span>
+                    </div>
                         <span asp-validation-for="Nombre" class="text-danger"></span>
                     </div>
                     <div class="vehicle-field mb-3">
@@ -60,7 +71,7 @@
                 </div>
                 <div class="modal-footer vehicle-modal-footer">
                     <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-modal-primary" id="btnEditarEvento"><i class="bi bi-check2"></i> Guardar cambios</button>
+                    <button type="submit" class="btn btn-modal-primary" id="btnEditarEvento"><i class="bi bi-check2"></i> Guardar cambios</button>
                 </div>
             </form>
         </div>

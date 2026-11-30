@@ -30,30 +30,14 @@ namespace SistemaEventos.Application.Servicios
         public async Task<Respuesta<EventoDto>> CrearEventoAsync(EventoDto evento, CancellationToken cancellationToken = default)
         {
             var respuesta = new Respuesta<EventoDto>();
+            if (evento is null) return Error("Los datos del evento son obligatorios.");
             var eventoEntity = _mapper.Map<Evento>(evento);
+            eventoEntity.FechaCreacion = DateTime.Now;
 
-            if (!eventoEntity.ValidarReglaNegocioFechaFutura())
+            var error = Validar(eventoEntity);
+            if (error is not null)
             {
-                respuesta.EsCorrecto = false;
-                respuesta.Mensaje = "La fecha del evento debe ser futura.";
-                respuesta.Codigo = 400;
-                return respuesta;
-            }
-
-            if (!eventoEntity.ValidarReglaNegocioCapacidad())
-            {
-                respuesta.EsCorrecto = false;
-                respuesta.Mensaje = "La capacidad debe estar entre 1 y 100 asientos.";
-                respuesta.Codigo = 400;
-                return respuesta;
-            }
-
-            if (!eventoEntity.ValidarReglaNegocioPrecio())
-            {
-                respuesta.EsCorrecto = false;
-                respuesta.Mensaje = "El precio de la entrada no puede ser negativo.";
-                respuesta.Codigo = 400;
-                return respuesta;
+                return Error(error);
             }
 
             if (!await _eventoRepository.CreateEventoAsync(eventoEntity, cancellationToken))
@@ -71,30 +55,16 @@ namespace SistemaEventos.Application.Servicios
         public async Task<Respuesta<EventoDto>> ActualizarEventoAsync(EventoDto evento, CancellationToken cancellationToken = default)
         {
             var respuesta = new Respuesta<EventoDto>();
+            if (evento is null) return Error("Los datos del evento son obligatorios.");
             var eventoEntity = _mapper.Map<Evento>(evento);
+            var existente = await _eventoRepository.GetEventoByIdAsync(evento.Id, cancellationToken);
+            if (existente is null) return Error("El evento no existe.", 404);
+            eventoEntity.FechaCreacion = existente.FechaCreacion;
 
-            if (!eventoEntity.ValidarReglaNegocioFechaFutura())
+            var error = Validar(eventoEntity);
+            if (error is not null)
             {
-                respuesta.EsCorrecto = false;
-                respuesta.Mensaje = "La fecha del evento debe ser futura.";
-                respuesta.Codigo = 400;
-                return respuesta;
-            }
-
-            if (!eventoEntity.ValidarReglaNegocioCapacidad())
-            {
-                respuesta.EsCorrecto = false;
-                respuesta.Mensaje = "La capacidad debe estar entre 1 y 100 asientos.";
-                respuesta.Codigo = 400;
-                return respuesta;
-            }
-
-            if (!eventoEntity.ValidarReglaNegocioPrecio())
-            {
-                respuesta.EsCorrecto = false;
-                respuesta.Mensaje = "El precio de la entrada no puede ser negativo.";
-                respuesta.Codigo = 400;
-                return respuesta;
+                return Error(error);
             }
 
             if (!await _eventoRepository.UpdateEventoAsync(eventoEntity, cancellationToken))
@@ -112,15 +82,38 @@ namespace SistemaEventos.Application.Servicios
         public async Task<Respuesta<EventoDto>> EliminarEventoAsync(int id, CancellationToken cancellationToken = default)
         {
             var respuesta = new Respuesta<EventoDto>();
+            if (id <= 0) return Error("El identificador del evento no es válido.");
+            if (await _eventoRepository.GetEventoByIdAsync(id, cancellationToken) is null)
+                return Error("El evento no existe.", 404);
+            if (await _eventoRepository.TieneComprasAsync(id, cancellationToken))
+                return Error("No se puede eliminar un evento que tiene compras asociadas.", 409);
 
             if (!await _eventoRepository.DeleteEventoAsync(id, cancellationToken))
             {
-                respuesta.EsCorrecto = false;
-                respuesta.Mensaje = "No se pudo eliminar el evento.";
-                respuesta.Codigo = 500;
+                return Error("No se pudo eliminar el evento.", 500);
             }
 
             return respuesta;
         }
+
+        private static string? Validar(Evento evento)
+        {
+            if (!evento.ValidarReglaNegocioFechaFutura()) return "La fecha del evento debe ser futura.";
+            if (!evento.ValidarReglaNegocioCapacidad()) return "La capacidad debe estar entre 1 y 100 asientos.";
+            if (!evento.ValidarReglaNegocioPrecio()) return "El precio no puede ser negativo.";
+            if (string.IsNullOrWhiteSpace(evento.BannerUrl)) return "El banner es obligatorio.";
+            return null;
+        }
+
+        private static Respuesta<EventoDto> Error(string mensaje, int codigo = 400)
+        {
+            return new Respuesta<EventoDto>
+            {
+                EsCorrecto = false,
+                Mensaje = mensaje,
+                Codigo = codigo
+            };
+        }
+
     }
 }

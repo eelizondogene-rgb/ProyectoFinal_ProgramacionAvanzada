@@ -3,6 +3,7 @@
     public class Evento
     {
         public const int CapacidadMinima = 1;
+        public const int CapacidadMaxima = 100;
 
         public int Id { get; set; }
 
@@ -12,34 +13,28 @@
 
         public string Lugar { get; set; } = null!;
 
-        public DateTime? FechaEvento { get; set; }
+        public DateTime FechaEvento { get; set; }
 
         public int Capacidad { get; set; }
 
         public int PrecioEntrada { get; set; }
 
-        public DateTime? FechaCreacion { get; set; }
+        public string BannerUrl { get; set; } = null!;
+
+        public DateTime FechaCreacion { get; set; }
 
 
 
 
         public bool ValidarReglaNegocioFechaFutura()
         {
-            if (FechaCreacion.HasValue && FechaCreacion.Value.Date == DateTime.Now.Date)
-            {
-                return true;
-            }
-            return false;
+            return FechaEvento > DateTime.Now;
         }
 
 
         public bool ValidarReglaNegocioCapacidad()
         {
-            if (Capacidad >= CapacidadMinima)
-            {
-                return true;
-            }
-            return false;
+            return Capacidad >= CapacidadMinima && Capacidad <= CapacidadMaxima;
         }
 
 

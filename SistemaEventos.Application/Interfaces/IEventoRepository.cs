@@ -23,5 +23,7 @@ namespace SistemaEventos.Application.Interfaces
         Task<bool> DeleteEventoAsync(
             int id,
             CancellationToken cancellationToken = default);
+
+        Task<bool> TieneComprasAsync(int eventoId, CancellationToken cancellationToken = default);
     }
 }
