@@ -1,0 +1,57 @@
+@model SistemaEventos.Application.DTOs.EventoPublicoDto
+@{
+    ViewData["Title"] = Model.Nombre;
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+    var finalizado = Model.FechaEvento <= DateTime.Now;
+    var autenticado = User.Identity?.IsAuthenticated == true;
+}
+<a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary mb-4">&larr; Volver a eventos</a>
+<div class="eventos-detail-banner mb-4">
+    <img src="@Model.BannerUrl" alt="Banner de @Model.Nombre" onerror="this.hidden=true" />
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <span class="eventos-kicker text-primary">DETALLE DEL EVENTO</span>
+        <h1 class="fw-bold mt-2">@Model.Nombre</h1>
+        <p class="lead text-muted">@Model.Descripcion</p>
+        <div class="eventos-card p-4 mt-4">
+            <h2 class="h5 fw-bold mb-3">Información del evento</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Fecha y hora</dt>
+                <dd class="col-sm-8">@Model.FechaEvento.ToString("dddd dd 'de' MMMM 'de' yyyy, hh:mm tt", cultura)</dd>
+                <dt class="col-sm-4">Lugar</dt>
+                <dd class="col-sm-8">@Model.Lugar</dd>
+                <dt class="col-sm-4">Capacidad</dt>
+                <dd class="col-sm-8 mb-0">@Model.Capacidad asientos</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <aside class="eventos-card p-4">
+            <span class="eventos-kicker text-primary">ENTRADAS</span>
+            <h2 class="display-6 fw-bold mt-2">@Model.PrecioEntrada.ToString("C0", cultura)</h2>
+            <p class="text-muted">Precio por persona</p>
+            <hr />
+            <p class="fw-semibold mb-2">@Model.AsientosDisponibles de @Model.Capacidad asientos disponibles</p>
+            <progress class="eventos-progress mb-3" value="@Model.AsientosDisponibles" max="@(Math.Max(1, Model.Capacidad))" aria-label="Asientos disponibles"></progress>
+            @if (finalizado)
+            {
+                <div class="alert alert-secondary mb-0">Este evento ya finalizó.</div>
+            }
+            else if (Model.Agotado)
+            {
+                <div class="alert alert-danger mb-0">Evento agotado. No quedan entradas disponibles.</div>
+            }
+            else if (!autenticado)
+            {
+                <a asp-controller="Login" asp-action="Index" class="btn btn-primary w-100">Iniciar sesión para comprar</a>
+                <p class="small text-muted mt-2 mb-0">Inicia sesión y vuelve a este evento para elegir tus asientos.</p>
+            }
+            else
+            {
+                <a asp-controller="Seleccion" asp-action="Index" asp-route-eventoId="@Model.Id" class="btn btn-primary btn-lg w-100">Comprar boletos</a>
+                <p class="small text-muted mt-3 mb-0">Selecciona los asientos de tu preferencia. La disponibilidad se confirma al comprar.</p>
+            }
+        </aside>
+    </div>
+</div>

@@ -1,8 +1,76 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model List<SistemaEventos.Application.DTOs.EventoPublicoDto>
+@{
+    ViewData["Title"] = "Inicio";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="eventos-hero mb-5">
+    <div class="eventos-hero-art" aria-hidden="true"><div class="eventos-art-ticket"><span>LIVE / 01</span><strong>EVENT<br />PASS</strong><small>GOOD MOMENTS • LIVE</small><i></i></div></div>
+    <div class="eventos-hero-content">
+        <span class="eventos-kicker">TU PRÓXIMA EXPERIENCIA</span>
+        <h1 class="display-5 fw-bold mt-3 mb-3">Los mejores momentos<br />empiezan aquí.</h1>
+        <p class="mb-4">Descubre los próximos eventos, elige tu asiento y asegura tu entrada en un solo lugar.</p>
+        <a href="#proximos-eventos" class="btn btn-light btn-lg fw-semibold">Explorar eventos</a>
+    </div>
+</section>
+
+<section id="proximos-eventos">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <span class="eventos-kicker text-primary">AGENDA</span>
+            <h2 class="fw-bold mb-1">Próximos eventos</h2>
+            <p class="text-muted mb-0">Encuentra tu próxima experiencia.</p>
+        </div>
+        <span class="text-muted">@Model.Count evento(s)</span>
+    </div>
+    @if (Model.Count > 0)
+    {
+        <div class="eventos-filtros mb-4" role="search">
+            <div><label for="buscarEvento" class="form-label fw-semibold">Buscar evento o lugar</label><input id="buscarEvento" type="search" class="form-control" placeholder="Ej. concierto, San José" /></div>
+            <div><label for="filtroEvento" class="form-label fw-semibold">Disponibilidad</label><select id="filtroEvento" class="form-select"><option value="todos">Todos los eventos</option><option value="disponible">Con entradas</option><option value="agotado">Agotados</option></select></div>
+            <div class="align-self-end"><span id="cantidadVisible" class="small text-muted" role="status">@Model.Count resultados</span></div>
+        </div>
+    }
+    @if (Model.Count == 0)
+    {
+        <div class="eventos-empty text-center py-5 px-3">
+            <h3 class="h5 fw-bold">Todavía no hay próximos eventos</h3>
+            <p class="text-muted mb-0">Vuelve pronto para descubrir nuevas experiencias.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var evento in Model)
+            {
+                <div class="col-md-6 col-xl-4 evento-item" data-busqueda="@evento.Nombre @evento.Lugar @evento.Descripcion" data-estado="@(evento.Agotado ? "agotado" : "disponible")">
+                    <article class="card eventos-card h-100">
+                        <div class="eventos-banner position-relative">
+                            <img src="@evento.BannerUrl" alt="Banner de @evento.Nombre" loading="lazy" onerror="this.hidden=true" />
+                            <div class="eventos-date"><strong>@evento.FechaEvento.ToString("dd")</strong><small>@evento.FechaEvento.ToString("MMM", cultura)</small></div>
+                            <span class="badge @(evento.Agotado ? "text-bg-danger" : "text-bg-success") position-absolute top-0 end-0 m-3">@(evento.Agotado ? "Agotado" : "Disponible")</span>
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="eventos-kicker text-primary mb-2">@evento.FechaEvento.ToString("dd MMM yyyy · hh:mm tt", cultura)</div>
+                            <h3 class="h5 fw-bold">@evento.Nombre</h3>
+                            <p class="small text-muted mb-2">@evento.Lugar</p>
+                            <p class="text-muted eventos-descripcion">@evento.Descripcion</p>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
+                                    <span class="fw-bold fs-5">@evento.PrecioEntrada.ToString("C0", cultura)</span>
+                                    <span class="small text-muted">@evento.AsientosDisponibles libres</span>
+                                </div>
+                                <a asp-controller="Home" asp-action="Detalle" asp-route-id="@evento.Id" class="btn btn-primary w-100">Ver detalles</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        <div id="sinResultados" class="eventos-empty text-center p-4 mt-4" hidden>No encontramos eventos con esos filtros.</div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/catalogo.js" asp-append-version="true"></script>
+}
