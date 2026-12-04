@@ -28,6 +28,8 @@ builder.Services.AddScoped<IEventoServicio, EventoServicio>();
 builder.Services.AddScoped<ISeleccionAsientosServicio, SeleccionAsientosServicio>();
 builder.Services.AddScoped<ICompraRepository, CompraRepository>();
 builder.Services.AddScoped<ICompraServicio, CompraServicio>();
+builder.Services.AddScoped<ICatalogoRepository, CatalogoRepository>();
+builder.Services.AddScoped<ICatalogoServicio, CatalogoServicio>();
 
 builder.Services.AddAutoMapper(cfg => { }, typeof(MapeoClases));
 

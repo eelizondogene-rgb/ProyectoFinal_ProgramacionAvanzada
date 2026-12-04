@@ -1,14 +1,20 @@
-﻿@model SistemaEventos.Application.DTOs.LoginDto
+@model SistemaEventos.Application.DTOs.LoginDto
 
 @{
     ViewData["Title"] = "Iniciar sesión";
 }
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center align-items-stretch g-0 eventos-login mx-auto">
+        <div class="col-lg-5 eventos-login-panel d-flex flex-column justify-content-center p-4 p-lg-5">
+            <div class="eventos-login-mark" aria-hidden="true">✦</div>
+            <span class="eventos-kicker">SISTEMA EVENTOS</span>
+            <h1 class="fw-bold display-6 mt-3">Tu entrada a grandes experiencias.</h1>
+            <p class="mb-0">Explora eventos, reserva tus asientos y encuentra todos tus boletos en un solo lugar.</p>
+        </div>
+        <div class="col-lg-7">
 
-            <div class="card shadow border-0 rounded-4">
+            <div class="card border-0 h-100 eventos-login-form">
                 <div class="card-body p-4 p-md-5">
 
                     <h2 class="text-center fw-bold mb-2">
@@ -16,7 +22,7 @@
                     </h2>
 
                     <p class="text-center text-muted mb-4">
-                        Inicia sesión para gestionar tus eventos
+                        Inicia sesión para disfrutar de tus próximos eventos.
                     </p>
 
                     @if (TempData["Mensaje"] != null)
@@ -43,7 +49,7 @@
 
                             <input asp-for="Correo"
                                    class="form-control"
-                                   placeholder="correo@ejemplo.com" />
+                                   autocomplete="email" placeholder="correo@ejemplo.com" />
 
                             <span asp-validation-for="Correo"
                                   class="text-danger"></span>
@@ -58,7 +64,7 @@
                             <input asp-for="Contrasena"
                                    type="password"
                                    class="form-control"
-                                   placeholder="Ingresa tu contraseña" />
+                                   autocomplete="current-password" placeholder="Ingresa tu contraseña" />
 
                             <span asp-validation-for="Contrasena"
                                   class="text-danger"></span>
