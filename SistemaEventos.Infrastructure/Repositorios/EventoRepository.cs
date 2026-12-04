@@ -58,6 +58,7 @@ namespace SistemaEventos.Infrastructure.Repositorios
             eventoExistente.FechaEvento = evento.FechaEvento;
             eventoExistente.Capacidad = evento.Capacidad;
             eventoExistente.PrecioEntrada = evento.PrecioEntrada;
+            eventoExistente.BannerUrl = evento.BannerUrl;
 
             return await _context.SaveChangesAsync(cancellationToken) > 0;
         }
@@ -74,8 +75,18 @@ namespace SistemaEventos.Infrastructure.Repositorios
                 return false;
             }
 
+            if (await TieneComprasAsync(id, cancellationToken))
+            {
+                return false;
+            }
+
             _context.Eventos.Remove(evento);
             return await _context.SaveChangesAsync(cancellationToken) > 0;
+        }
+
+        public Task<bool> TieneComprasAsync(int eventoId, CancellationToken cancellationToken = default)
+        {
+            return _context.Compras.AnyAsync(c => c.EventoId == eventoId, cancellationToken);
         }
     }
 }

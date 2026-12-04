@@ -35,7 +35,8 @@
                         <th><div class="th-content"><i class="bi bi-person-vcard"></i> Lugar</div></th>
                         <th><div class="th-content"><i class="bi bi-person-vcard"></i> Fecha</div></th>
                         <th style="width:10%"><div class="th-content"><i class="bi bi-calendar3"></i> Capacidad</div></th>
-                        <th style="width:10%"><div class="th-content"><i class="bi bi-calendar3"></i> Estado</div></th>
+                        <th style="width:10%"><div class="th-content"><i class="bi bi-cash-coin"></i> Precio</div></th>
+                        <th><div class="th-content"><i class="bi bi-gear"></i> Acciones</div></th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -44,6 +45,7 @@
     </div>
 
     @await Html.PartialAsync("Create", new SistemaEventos.Application.DTOs.EventoDto())
+    @await Html.PartialAsync("_Edit", new SistemaEventos.Application.DTOs.EventoDto())
 </div>
 
 @section Scripts {

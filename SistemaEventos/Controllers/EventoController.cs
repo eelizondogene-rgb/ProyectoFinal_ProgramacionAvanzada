@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using SistemaEventos.Application.DTOs;
 using SistemaEventos.Application.Interfaces;
 
@@ -6,6 +7,7 @@ namespace SistemaEventos.Controllers
 {
     // Controlador del modulo de administracion de eventos. Solo coordina las peticiones HTTP,
     // toda la logica de negocio vive en la capa de aplicacion (IEventoServicio)
+    [Authorize(Roles = "Administrador")]
     public class EventoController : Controller
     {
         private readonly IEventoServicio _eventoServicio;
@@ -88,7 +90,8 @@ namespace SistemaEventos.Controllers
         /// <param name="id">Id del evento.</param>
         /// <param name="cancellationToken">Token que se cancela si el cliente aborta la petición.</param>
         /// <returns>Objeto Respuesta con el resultado de la operación.</returns>
-        [HttpDelete]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> EliminarEvento(int id, CancellationToken cancellationToken)
         {
             var respuesta = await _eventoServicio.EliminarEventoAsync(id, cancellationToken);
