@@ -11,5 +11,7 @@ namespace SistemaEventos.Application.DTOs
         public bool Seleccionado { get; set; }
 
         public bool Ocupado { get; set; }
+
+        public bool Habilitado { get; set; }
     }
 }

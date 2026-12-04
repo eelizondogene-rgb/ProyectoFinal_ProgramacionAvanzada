@@ -1,3 +1,4 @@
+using SistemaEventos.Application.DTOs;
 using SistemaEventos.Domain.Entidades;
 
 namespace SistemaEventos.Application.Interfaces
@@ -8,7 +9,7 @@ namespace SistemaEventos.Application.Interfaces
             int eventoId,
             CancellationToken cancellationToken = default);
 
-        Task<Compra?> GuardarCompraAsync(
+        Task<ResultadoGuardadoCompra> GuardarCompraAsync(
             Compra compra,
             CancellationToken cancellationToken = default);
     }
