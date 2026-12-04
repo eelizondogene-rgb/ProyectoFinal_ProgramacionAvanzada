@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Selección de asientos";
 
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+
     var columnas = Model.Asientos
         .Select(a => a.Columna)
         .Distinct()
@@ -114,7 +116,7 @@
                         </div>
                         <div class="col-sm-6">
                             <span class="text-muted">Precio por entrada</span>
-                            <div class="fw-semibold">@Model.PrecioEntrada</div>
+                            <div class="fw-semibold">@Model.PrecioEntrada.ToString("C0", cultura)</div>
                         </div>
                     </div>
 

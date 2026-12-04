@@ -18,7 +18,7 @@
 }
 else
 {
-    <p class="text-muted">@Model.Count boleto(s) registrado(s)</p>
+    <p class="text-muted">@(Model.Count == 1 ? "1 boleto registrado" : $"{Model.Count} boletos registrados")</p>
     <div class="row g-4">
         @foreach (var compra in Model.GroupBy(b => b.CompraId))
         {

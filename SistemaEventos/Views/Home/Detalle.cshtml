@@ -22,7 +22,7 @@
                 <dt class="col-sm-4">Lugar</dt>
                 <dd class="col-sm-8">@Model.Lugar</dd>
                 <dt class="col-sm-4">Capacidad</dt>
-                <dd class="col-sm-8 mb-0">@Model.Capacidad asientos</dd>
+                <dd class="col-sm-8 mb-0">@Model.Capacidad @(Model.Capacidad == 1 ? "asiento" : "asientos")</dd>
             </dl>
         </div>
     </div>
@@ -32,7 +32,7 @@
             <h2 class="display-6 fw-bold mt-2">@Model.PrecioEntrada.ToString("C0", cultura)</h2>
             <p class="text-muted">Precio por persona</p>
             <hr />
-            <p class="fw-semibold mb-2">@Model.AsientosDisponibles de @Model.Capacidad asientos disponibles</p>
+            <p class="fw-semibold mb-2">@Model.AsientosDisponibles de @Model.Capacidad @(Model.Capacidad == 1 ? "asiento disponible" : "asientos disponibles")</p>
             <progress class="eventos-progress mb-3" value="@Model.AsientosDisponibles" max="@(Math.Max(1, Model.Capacidad))" aria-label="Asientos disponibles"></progress>
             @if (finalizado)
             {

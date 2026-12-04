@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Resumen de selección";
 
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+
     string EtiquetaVisible(string posicion)
     {
         if (string.IsNullOrWhiteSpace(posicion))
@@ -66,10 +68,10 @@
                         <dd class="col-sm-6">@Model.Cantidad</dd>
 
                         <dt class="col-sm-6">Precio por entrada</dt>
-                        <dd class="col-sm-6">@Model.PrecioEntrada</dd>
+                        <dd class="col-sm-6">@Model.PrecioEntrada.ToString("C0", cultura)</dd>
 
                         <dt class="col-sm-6">Total estimado</dt>
-                        <dd class="col-sm-6 fw-semibold">@Model.Total</dd>
+                        <dd class="col-sm-6 fw-semibold">@Model.Total.ToString("C0", cultura)</dd>
                     </dl>
 
                     <div class="alert alert-info" role="status">
