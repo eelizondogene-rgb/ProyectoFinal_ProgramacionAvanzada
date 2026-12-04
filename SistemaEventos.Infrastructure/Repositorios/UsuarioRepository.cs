@@ -45,5 +45,16 @@ namespace SistemaEventos.Infrastructure.Repositorios
             _context.Usuarios.Update(usuario);
             await _context.SaveChangesAsync();
         }
+        public async Task<bool> TieneComprasAsync(int usuarioId)
+{
+    return await _context.Compras
+        .AnyAsync(c => c.UsuarioId == usuarioId);
+}
+
+public async Task EliminarAsync(Usuario usuario)
+{
+    _context.Usuarios.Remove(usuario);
+    await _context.SaveChangesAsync();
+}
     }
 }

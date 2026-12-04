@@ -17,6 +17,10 @@ namespace SistemaEventos.Application.Interfaces
 
         Task<bool> CambiarRolAsync(int id, string rol);
 
-        Task<bool> CambiarEstadoAsync(int id, bool activo);
+Task<bool> CambiarEstadoAsync(int id);
+
+        Task<UsuarioDto?> CrearPorAdministradorAsync(CrearUsuarioAdminDto usuario);
+
+        Task<bool> EliminarAsync(int id);
     }
 }

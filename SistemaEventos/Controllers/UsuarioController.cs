@@ -25,6 +25,35 @@ namespace SistemaEventos.Controllers
         }
 
         [HttpGet]
+        public IActionResult Crear()
+        {
+            return View(new CrearUsuarioAdminDto());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Crear(CrearUsuarioAdminDto modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+
+            var creado = await _usuarioServicio.CrearPorAdministradorAsync(modelo);
+
+            if (creado == null)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "No se pudo crear el usuario. Verifique que el correo no esté registrado y que los datos sean correctos.");
+
+                return View(modelo);
+            }
+
+            TempData["Mensaje"] = "Usuario creado correctamente.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Detalle(int id)
         {
             var usuario = await _usuarioServicio.ObtenerPorIdAsync(id);
@@ -111,12 +140,17 @@ namespace SistemaEventos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CambiarEstado(int id, bool activo)
+        public async Task<IActionResult> CambiarEstado(int id)
         {
             var idActual = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
 
-            if (idActual == id.ToString() && !activo)
+            var usuario = await _usuarioServicio.ObtenerPorIdAsync(id);
+
+            if (usuario == null)
+                return NotFound();
+
+            if (idActual == id.ToString() && usuario.Activo)
             {
                 TempData["Error"] =
                     "No puedes desactivar tu propia cuenta.";
@@ -124,14 +158,43 @@ namespace SistemaEventos.Controllers
                 return RedirectToAction(nameof(Detalle), new { id });
             }
 
-            var cambiado = await _usuarioServicio.CambiarEstadoAsync(
-                id, activo);
+            var cambiado = await _usuarioServicio.CambiarEstadoAsync(id);
 
             TempData[cambiado ? "Mensaje" : "Error"] = cambiado
                 ? "Estado actualizado correctamente."
                 : "No se pudo actualizar el estado.";
 
             return RedirectToAction(nameof(Detalle), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Eliminar(int id)
+        {
+            var idActual = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (idActual == id.ToString())
+            {
+                TempData["Error"] =
+                    "No puedes eliminar tu propia cuenta.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var eliminado = await _usuarioServicio.EliminarAsync(id);
+
+            if (!eliminado)
+            {
+                TempData["Error"] =
+                    "No se pudo eliminar el usuario. Puede tener compras asociadas o ser el último administrador activo.";
+
+                return RedirectToAction(nameof(Detalle), new { id });
+            }
+
+            TempData["Mensaje"] = "Usuario eliminado correctamente.";
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }
