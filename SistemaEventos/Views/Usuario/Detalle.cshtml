@@ -1,4 +1,5 @@
-﻿@model SistemaEventos.Application.DTOs.UsuarioDto
+﻿
+@model SistemaEventos.Application.DTOs.UsuarioDto
 
 @{
     ViewData["Title"] = "Detalle de usuario";
@@ -94,9 +95,6 @@
                     @Html.AntiForgeryToken()
 
                     <input type="hidden" name="id" value="@Model.Id" />
-                    <input type="hidden"
-                           name="activo"
-                           value="@(!Model.Activo)" />
 
                     @if (Model.Activo)
                     {

@@ -14,5 +14,9 @@ namespace SistemaEventos.Application.Interfaces
         Task AgregarAsync(Usuario usuario);
 
         Task ActualizarAsync(Usuario usuario);
+
+        Task<bool> TieneComprasAsync(int usuarioId);
+
+        Task EliminarAsync(Usuario usuario);
     }
 }
