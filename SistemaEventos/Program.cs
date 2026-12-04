@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SistemaEventos.Application.Interfaces;
+using SistemaEventos.Application.Mapping;
 using SistemaEventos.Application.Servicios;
 using SistemaEventos.Domain.Entidades;
 using SistemaEventos.Infrastructure.Datos;
 using SistemaEventos.Infrastructure.Repositorios;
+using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +23,13 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Repositorios y servicios
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IUsuarioServicio, UsuarioServicio>();
+builder.Services.AddScoped<IEventoRepository, EventoRepository>();
+builder.Services.AddScoped<IEventoServicio, EventoServicio>();
+builder.Services.AddScoped<ISeleccionAsientosServicio, SeleccionAsientosServicio>();
+builder.Services.AddScoped<ICompraRepository, CompraRepository>();
+builder.Services.AddScoped<ICompraServicio, CompraServicio>();
+
+builder.Services.AddAutoMapper(cfg => { }, typeof(MapeoClases));
 
 // Protección de contraseñas
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
@@ -41,6 +50,20 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+// Crear administrador inicial si no existe
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    var passwordHasher = scope.ServiceProvider
+        .GetRequiredService<IPasswordHasher<Usuario>>();
+
+    await SistemaEventos.CrearAdministrador.EjecutarAsync(
+        context,
+        passwordHasher
+    );
+}
 
 // Manejo de errores
 if (!app.Environment.IsDevelopment())

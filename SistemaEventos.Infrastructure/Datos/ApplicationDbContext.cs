@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using SistemaEventos.Domain.Entidades;
+using SistemaEventos.Infrastructure.Datos.Configuraciones;
 
 namespace SistemaEventos.Infrastructure.Datos
 {
@@ -13,6 +14,10 @@ namespace SistemaEventos.Infrastructure.Datos
         }
 
         public DbSet<Usuario> Usuarios { get; set; }
+        public DbSet<Evento> Eventos { get; set; }
+        public DbSet<Asiento> Asientos { get; set; }
+        public DbSet<Compra> Compras { get; set; }
+        public DbSet<Boleto> Boletos { get; set; }
 
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)
@@ -45,6 +50,38 @@ namespace SistemaEventos.Infrastructure.Datos
                     .IsRequired()
                     .HasMaxLength(20);
             });
+
+            modelBuilder.Entity<Evento>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.Descripcion)
+                    .IsRequired()
+                    .HasMaxLength(150);
+
+                entity.Property(e => e.Lugar)
+                    .IsRequired()
+                    .HasMaxLength(150);
+
+                entity.Property(e => e.FechaEvento).IsRequired();
+
+                entity.Property(e => e.Capacidad)
+                    .IsRequired();
+
+                entity.Property(e => e.PrecioEntrada)
+                    .IsRequired();
+
+                entity.Property(e => e.BannerUrl).IsRequired().HasMaxLength(500);
+                entity.Property(e => e.FechaCreacion).IsRequired();
+            });
+
+            modelBuilder.ApplyConfiguration(new AsientoConfiguracion());
+            modelBuilder.ApplyConfiguration(new CompraConfiguracion());
+            modelBuilder.ApplyConfiguration(new BoletoConfiguracion());
         }
     }
 }
