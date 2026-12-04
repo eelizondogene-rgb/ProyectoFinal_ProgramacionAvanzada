@@ -28,12 +28,12 @@
                             <i class="bi bi-card-text" aria-hidden="true"></i>
                             <input asp-for="Nombre" class="form-control" placeholder="Ej. Concierto de rock" maxlength="100" autocomplete="off" required />
                         </div>
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
                     <div class="vehicle-field mb-3">
                         <label asp-for="BannerUrl" class="form-label">Banner o imagen (URL)</label>
                         <input asp-for="BannerUrl" class="form-control" maxlength="500" required />
                         <span asp-validation-for="BannerUrl" class="text-danger"></span>
-                    </div>
-                        <span asp-validation-for="Nombre" class="text-danger"></span>
                     </div>
                     <div class="vehicle-field mb-3">
                         <label asp-for="Descripcion" class="form-label">Descripción</label>
@@ -51,7 +51,6 @@
                         </div>
                         <span asp-validation-for="Lugar" class="text-danger"></span>
                     </div>
-
                     <div class="vehicle-field mb-3">
                         <label asp-for="Capacidad" class="form-label">Capacidad (1 a 100)</label>
                         <div class="vehicle-control">
@@ -71,7 +70,9 @@
                 </div>
                 <div class="modal-footer vehicle-modal-footer">
                     <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-modal-primary" id="btnGuardarEvento"><i class="bi bi-check2"></i> Guardar evento</button>
+                    <button type="submit" class="btn btn-modal-primary" id="btnCrearEvento">
+                        <i class="bi bi-check2"></i> Guardar evento
+                    </button>
                 </div>
             </form>
         </div>
