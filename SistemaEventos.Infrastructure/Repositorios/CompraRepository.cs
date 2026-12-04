@@ -1,7 +1,10 @@
+using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using SistemaEventos.Application.DTOs;
 using SistemaEventos.Application.Interfaces;
+using SistemaEventos.Application.Servicios;
 using SistemaEventos.Domain.Entidades;
 using SistemaEventos.Infrastructure.Datos;
 
@@ -32,13 +35,13 @@ namespace SistemaEventos.Infrastructure.Repositorios
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<Compra?> GuardarCompraAsync(
+        public async Task<ResultadoGuardadoCompra> GuardarCompraAsync(
             Compra compra,
             CancellationToken cancellationToken = default)
         {
             if (!PuedeGuardarse(compra))
             {
-                return null;
+                return ResultadoGuardadoCompra.Rechazo(MotivoRechazoCompra.DatosInvalidos);
             }
 
             await using var transaccion = await _context.Database
@@ -51,18 +54,58 @@ namespace SistemaEventos.Infrastructure.Repositorios
 
             try
             {
+                var capacidad = await BloquearCapacidadAsync(
+                    compra.EventoId,
+                    transaccion,
+                    cancellationToken);
+
+                if (capacidad is null)
+                {
+                    await RevertirAsync(transaccion, anteriores);
+                    return ResultadoGuardadoCompra.Rechazo(MotivoRechazoCompra.DatosInvalidos);
+                }
+
+                var vendidos = await _context.Boletos
+                    .Where(boleto => boleto.EventoId == compra.EventoId)
+                    .Select(boleto => new
+                    {
+                        boleto.Asiento.Fila,
+                        boleto.Asiento.Columna
+                    })
+                    .ToListAsync(cancellationToken);
+
+                var ocupadas = vendidos
+                    .Select(asiento => (asiento.Fila, asiento.Columna))
+                    .ToHashSet();
+
+                var nuevas = compra.Boletos
+                    .Select(boleto => (boleto.Asiento.Fila, boleto.Asiento.Columna))
+                    .ToList();
+
+                var motivo = CupoAsientos.Evaluar(
+                    capacidad.Value,
+                    vendidos.Count,
+                    nuevas,
+                    ocupadas);
+
+                if (motivo != MotivoRechazoCompra.Ninguno)
+                {
+                    await RevertirAsync(transaccion, anteriores);
+                    return ResultadoGuardadoCompra.Rechazo(motivo);
+                }
+
                 var preparada = await PrepararBoletosAsync(compra, cancellationToken);
 
                 if (!preparada)
                 {
                     await RevertirAsync(transaccion, anteriores);
-                    return null;
+                    return ResultadoGuardadoCompra.Rechazo(MotivoRechazoCompra.AsientoOcupado);
                 }
 
                 _context.Compras.Add(compra);
                 await _context.SaveChangesAsync(cancellationToken);
                 await transaccion.CommitAsync(cancellationToken);
-                return compra;
+                return ResultadoGuardadoCompra.Exito(compra);
             }
             catch (OperationCanceledException)
             {
@@ -72,13 +115,48 @@ namespace SistemaEventos.Infrastructure.Repositorios
             catch (DbUpdateException excepcion) when (EsConflictoDeIndiceUnico(excepcion))
             {
                 await RevertirAsync(transaccion, anteriores);
-                return null;
+                return ResultadoGuardadoCompra.Rechazo(MotivoRechazoCompra.AsientoOcupado);
             }
             catch (Exception)
             {
                 await RevertirAsync(transaccion, anteriores);
                 throw;
             }
+        }
+
+        private async Task<int?> BloquearCapacidadAsync(
+            int eventoId,
+            IDbContextTransaction transaccion,
+            CancellationToken cancellationToken)
+        {
+            var conexion = _context.Database.GetDbConnection();
+
+            if (conexion.State != ConnectionState.Open)
+            {
+                await conexion.OpenAsync(cancellationToken);
+            }
+
+            await using var comando = conexion.CreateCommand();
+            comando.Transaction = transaccion.GetDbTransaction();
+            comando.CommandText = """
+                SELECT Capacidad
+                FROM Eventos WITH (UPDLOCK, ROWLOCK, HOLDLOCK)
+                WHERE Id = @eventoId
+                """;
+
+            var parametro = comando.CreateParameter();
+            parametro.ParameterName = "@eventoId";
+            parametro.Value = eventoId;
+            comando.Parameters.Add(parametro);
+
+            var escalar = await comando.ExecuteScalarAsync(cancellationToken);
+
+            if (escalar is null || escalar is DBNull)
+            {
+                return null;
+            }
+
+            return Convert.ToInt32(escalar);
         }
 
         private static bool PuedeGuardarse(Compra compra)

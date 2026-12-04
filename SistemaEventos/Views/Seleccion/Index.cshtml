@@ -82,8 +82,17 @@
         cursor: not-allowed;
     }
 
-    .seleccion-ocupado .seleccion-asiento-ocupado {
+    .seleccion-ocupado .seleccion-asiento-ocupado,
+    .seleccion-fuera-cupo .seleccion-asiento-cupo {
         pointer-events: none;
+    }
+
+    .seleccion-muestra-cupo,
+    .seleccion-fuera-cupo .seleccion-asiento-cupo {
+        color: var(--bs-secondary-color);
+        background: transparent;
+        border: 1px dashed var(--bs-border-color);
+        cursor: not-allowed;
     }
 </style>
 
@@ -151,6 +160,11 @@
                                               aria-hidden="true">A1</span>
                                         Ocupado
                                     </li>
+                                    <li>
+                                        <span class="seleccion-muestra seleccion-muestra-cupo"
+                                              aria-hidden="true">A1</span>
+                                        Fuera de cupo
+                                    </li>
                                 </ul>
 
                                 <div class="seleccion-mapa">
@@ -184,15 +198,30 @@
                                             @foreach (var asiento in ordenados)
                                             {
                                                 var identificador = $"asiento-{asiento.Fila}-{asiento.Columna}";
-                                                var seleccionado = asiento.Seleccionado && !asiento.Ocupado;
+                                                var fueraDeCupo = !asiento.Habilitado && !asiento.Ocupado;
+                                                var seleccionado = asiento.Seleccionado && asiento.Habilitado && !asiento.Ocupado;
+                                                var claseCelda = asiento.Ocupado
+                                                    ? "seleccion-ocupado seleccion-bloqueado"
+                                                    : fueraDeCupo
+                                                        ? "seleccion-fuera-cupo seleccion-bloqueado"
+                                                        : null;
 
-                                                <div class="seleccion-celda @(asiento.Ocupado ? "seleccion-ocupado" : null)">
+                                                <div class="seleccion-celda @claseCelda">
                                                     @if (asiento.Ocupado)
                                                     {
                                                         <span class="btn seleccion-asiento-ocupado"
                                                               aria-disabled="true"
                                                               aria-label="Asiento @asiento.Etiqueta ocupado"
                                                               title="Ocupado">
+                                                            @asiento.Etiqueta
+                                                        </span>
+                                                    }
+                                                    else if (fueraDeCupo)
+                                                    {
+                                                        <span class="btn seleccion-asiento-cupo"
+                                                              aria-disabled="true"
+                                                              aria-label="Asiento @asiento.Etiqueta fuera de cupo"
+                                                              title="Fuera de cupo">
                                                             @asiento.Etiqueta
                                                         </span>
                                                     }
@@ -242,7 +271,7 @@
 
         var retirarOcupado = function (origen) {
             var celda = origen && origen.closest
-                ? origen.closest('.seleccion-ocupado')
+                ? origen.closest('.seleccion-bloqueado')
                 : null;
 
             if (!celda) {
@@ -273,7 +302,7 @@
         }, true);
 
         formulario.addEventListener('submit', function () {
-            formulario.querySelectorAll('.seleccion-ocupado input').forEach(function (entrada) {
+            formulario.querySelectorAll('.seleccion-bloqueado input').forEach(function (entrada) {
                 entrada.checked = false;
                 entrada.disabled = true;
                 entrada.removeAttribute('name');

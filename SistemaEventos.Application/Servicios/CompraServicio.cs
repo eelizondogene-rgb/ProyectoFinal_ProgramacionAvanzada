@@ -54,6 +54,7 @@ namespace SistemaEventos.Application.Servicios
                 .ToHashSet();
 
             var boletos = new List<Boleto>(resumen.Dato.Posiciones.Count);
+            var posicionesNuevas = new List<(int Fila, int Columna)>(resumen.Dato.Posiciones.Count);
 
             foreach (var posicion in resumen.Dato.Posiciones)
             {
@@ -64,12 +65,7 @@ namespace SistemaEventos.Application.Servicios
                         400);
                 }
 
-                if (ocupados.Contains((fila, columna)))
-                {
-                    return Error(
-                        "Uno o más asientos ya no están disponibles.",
-                        409);
-                }
+                posicionesNuevas.Add((fila, columna));
 
                 boletos.Add(new Boleto
                 {
@@ -79,6 +75,17 @@ namespace SistemaEventos.Application.Servicios
                         Columna = columna
                     }
                 });
+            }
+
+            var motivo = CupoAsientos.Evaluar(
+                resumen.Dato.Capacidad,
+                vendidos.Count,
+                posicionesNuevas,
+                ocupados);
+
+            if (motivo != MotivoRechazoCompra.Ninguno)
+            {
+                return Rechazo(motivo);
             }
 
             int total;
@@ -107,23 +114,21 @@ namespace SistemaEventos.Application.Servicios
                 compra,
                 cancellationToken);
 
-            if (guardada is null)
+            if (guardada.Compra is null)
             {
-                return Error(
-                    "Uno o más asientos ya no están disponibles.",
-                    409);
+                return Rechazo(guardada.Motivo);
             }
 
             return new Respuesta<CompraConfirmadaDto>
             {
                 Dato = new CompraConfirmadaDto
                 {
-                    CompraId = guardada.Id,
-                    EventoId = guardada.EventoId,
+                    CompraId = guardada.Compra.Id,
+                    EventoId = guardada.Compra.EventoId,
                     Nombre = resumen.Dato.Nombre,
                     Cantidad = boletos.Count,
                     PrecioEntrada = resumen.Dato.PrecioEntrada,
-                    Total = guardada.Total,
+                    Total = guardada.Compra.Total,
                     Posiciones = resumen.Dato.Posiciones.ToList()
                 }
             };
@@ -151,6 +156,19 @@ namespace SistemaEventos.Application.Servicios
 
             return int.TryParse(partes[0].Trim(), out fila)
                 && int.TryParse(partes[1].Trim(), out columna);
+        }
+
+        private static Respuesta<CompraConfirmadaDto> Rechazo(MotivoRechazoCompra motivo)
+        {
+            return motivo switch
+            {
+                MotivoRechazoCompra.FueraDeCupo => Error(CupoAsientos.MensajeFueraDeCupo, 409),
+                MotivoRechazoCompra.CapacidadInsuficiente => Error(
+                    CupoAsientos.MensajeCapacidadInsuficiente,
+                    409),
+                MotivoRechazoCompra.DatosInvalidos => Error("No se pudo confirmar la compra.", 400),
+                _ => Error(CupoAsientos.MensajeAsientoOcupado, 409)
+            };
         }
 
         private static Respuesta<CompraConfirmadaDto> Error(string mensaje, int codigo)
