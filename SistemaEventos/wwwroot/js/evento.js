@@ -1,261 +1,376 @@
 (() => {
+    const FALLBACK_DEFAULT = '/images/events/default-event.webp';
 
-        const Evento = {
-            tabla: null,
+    const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    const ICON_DELETE = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M9 7l1-2h4l1 2M8 7v12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-            init() {
-                this.inicializarTabla();
-                this.registrarEventos();
-            },
+    const swalBase = {
+        confirmButtonText: 'Aceptar',
+        cancelButtonText: 'Cancelar',
+        customClass: {
+            popup: 'se-swal-popup',
+            title: 'se-swal-title',
+            actions: 'se-swal-actions',
+            confirmButton: 'se-swal-confirm',
+            cancelButton: 'se-swal-cancel'
+        },
+        buttonsStyling: false
+    };
 
-            /**
-             * Inicializa la tabla de eventos. Los datos se cargan por AJAX desde el controlador.
-             * Las columnas de texto usan render.text() para escapar HTML y evitar XSS.
-             */
-            inicializarTabla() {
-                this.tabla = new DataTable('#tblEvento', {
-                    ajax: {
-                        url: '/Evento/ObtenerEventos',
-                        dataSrc: '',
-                        type: 'GET'
-                    },
-                    columns: [
-                        { data: 'id' },
-                        { data: 'nombre', render: DataTable.render.text() },
-                        { data: 'lugar', render: DataTable.render.text() },
-                        {
-                            data: 'fechaEvento',
-                            render: (data) => data ? new Date(data).toLocaleString('es-CR') : ''
-                        },
-                        { data: 'capacidad' },
-                        {
-                            data: 'precioEntrada',
-                            render: (data) => `₡${Number(data).toLocaleString('es-CR')}`
-                        },
-                        {
-                            data: null,
-                            title: 'Acciones',
-                            className: 'dt-actions-cell',
-                            orderable: false,
-                            searchable: false,
-                            render: (data, type, row) => {
-                                return `<div class="table-actions">
-                                        <button type="button" class="btn-action btn-action-edit btn-editar" data-id="${row.id}" aria-label="Editar evento" title="Editar">
-                                            <i class="bi bi-pencil-fill" aria-hidden="true"></i>
-                                        </button>
-                                        <button type="button" class="btn-action btn-action-delete btn-eliminar" data-id="${row.id}" aria-label="Eliminar evento" title="Eliminar">
-                                            <i class="bi bi-trash3-fill" aria-hidden="true"></i>
-                                        </button>
+    function escapeHtml(valor) {
+        return String(valor ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(valor) {
+        return escapeHtml(valor).replace(/`/g, '&#96;');
+    }
+
+    function esBannerRemotoUtil(url) {
+        if (!url || !String(url).trim()) {
+            return false;
+        }
+        const u = String(url).toLowerCase();
+        return !u.includes('placehold.co') && !u.includes('placeholder');
+    }
+
+    function resolverFallbackLocal(nombre, descripcion) {
+        const texto = `${nombre || ''} ${descripcion || ''}`.toLowerCase();
+        if (texto.includes('festival') || texto.includes('feria')) return '/images/events/festival.webp';
+        if (texto.includes('teatro') || texto.includes('obra') || texto.includes('comedia') || texto.includes('drama')) return '/images/events/theater.webp';
+        if (texto.includes('futbol') || texto.includes('fútbol') || texto.includes('deporte') || texto.includes('partido') || texto.includes('estadio')) return '/images/events/sports.webp';
+        if (texto.includes('concierto') || texto.includes('musica') || texto.includes('música') || texto.includes('banda') || texto.includes('live') || texto.includes('show')) return '/images/events/concert.webp';
+        return FALLBACK_DEFAULT;
+    }
+
+    function actualizarPreview(input) {
+        const previewId = input.getAttribute('data-preview');
+        if (!previewId) return;
+        const img = document.getElementById(previewId);
+        if (!img) return;
+
+        const fallback = FALLBACK_DEFAULT;
+        const url = (input.value || '').trim();
+        img.dataset.fallbackUsed = '0';
+
+        if (!esBannerRemotoUtil(url)) {
+            img.src = fallback;
+            return;
+        }
+
+        img.onerror = function () {
+            if (img.dataset.fallbackUsed === '1') return;
+            img.dataset.fallbackUsed = '1';
+            img.src = fallback;
+        };
+        img.src = url;
+    }
+
+    function registrarPreviewsBanner() {
+        document.querySelectorAll('.se-banner-input').forEach((input) => {
+            input.addEventListener('input', () => actualizarPreview(input));
+            input.addEventListener('change', () => actualizarPreview(input));
+            actualizarPreview(input);
+        });
+    }
+
+    function actualizarIndicadores(filas) {
+        const total = filas.length;
+        const ahora = Date.now();
+        let proximos = 0;
+        let capacidad = 0;
+
+        filas.forEach((row) => {
+            capacidad += Number(row.capacidad) || 0;
+            if (row.fechaEvento && new Date(row.fechaEvento).getTime() > ahora) {
+                proximos += 1;
+            }
+        });
+
+        const elTotal = document.getElementById('seStatTotal');
+        const elProx = document.getElementById('seStatProximos');
+        const elCap = document.getElementById('seStatCapacidad');
+        if (elTotal) elTotal.textContent = String(total);
+        if (elProx) elProx.textContent = String(proximos);
+        if (elCap) elCap.textContent = capacidad.toLocaleString('es-CR');
+    }
+
+    const Evento = {
+        tabla: null,
+
+        init() {
+            this.inicializarTabla();
+            this.registrarEventos();
+            registrarPreviewsBanner();
+        },
+
+        inicializarTabla() {
+            this.tabla = new DataTable('#tblEvento', {
+                ajax: {
+                    url: '/Evento/ObtenerEventos',
+                    dataSrc: '',
+                    type: 'GET'
+                },
+                columns: [
+                    { data: 'id' },
+                    {
+                        data: 'nombre',
+                        render: (data, type, row) => {
+                            if (type !== 'display') {
+                                return data ?? '';
+                            }
+
+                            const nombre = escapeHtml(data);
+                            const fallback = escapeAttr(resolverFallbackLocal(row.nombre, row.descripcion));
+                            const remoto = esBannerRemotoUtil(row.bannerUrl);
+                            const src = escapeAttr(remoto ? row.bannerUrl : fallback);
+
+                            return `<div class="se-admin-event-cell">
+                                        <img class="se-admin-thumb" src="${src}" alt="" loading="lazy"
+                                             data-se-fallback="${fallback}"
+                                             onerror="if(this.dataset.seFallbackUsed==='1')return;this.dataset.seFallbackUsed='1';this.src=this.dataset.seFallback;" />
+                                        <span class="se-admin-event-name">${nombre}</span>
                                     </div>`;
+                        }
+                    },
+                    { data: 'lugar', render: DataTable.render.text() },
+                    {
+                        data: 'fechaEvento',
+                        render: (data) => data ? new Date(data).toLocaleString('es-CR') : ''
+                    },
+                    { data: 'capacidad' },
+                    {
+                        data: 'precioEntrada',
+                        render: (data) => {
+                            const monto = Number(data) || 0;
+                            try {
+                                return new Intl.NumberFormat('es-CR', {
+                                    style: 'currency',
+                                    currency: 'CRC',
+                                    maximumFractionDigits: 0
+                                }).format(monto);
+                            } catch (e) {
+                                return `₡${monto.toLocaleString('es-CR')}`;
                             }
                         }
-                    ],
-                    language: {
-                        url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                    },
+                    {
+                        data: null,
+                        title: 'Acciones',
+                        className: 'dt-actions-cell',
+                        orderable: false,
+                        searchable: false,
+                        render: (data, type, row) => {
+                            const id = escapeAttr(row.id);
+                            return `<div class="se-admin-actions table-actions">
+                                        <button type="button" class="se-admin-btn se-admin-btn-edit btn-editar" data-id="${id}" aria-label="Editar evento" title="Editar">
+                                            ${ICON_EDIT}<span>Editar</span>
+                                        </button>
+                                        <button type="button" class="se-admin-btn se-admin-btn-danger btn-eliminar" data-id="${id}" aria-label="Eliminar evento" title="Eliminar">
+                                            ${ICON_DELETE}<span>Eliminar</span>
+                                        </button>
+                                    </div>`;
+                        }
                     }
-                });
-            },
+                ],
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                },
+                drawCallback: function () {
+                    const api = this.api();
+                    actualizarIndicadores(api.rows({ page: 'all' }).data().toArray());
+                }
+            });
+        },
 
-            /**
-             * Registra los eventos de los botones de los modales y de las acciones de la tabla.
-             */
-            registrarEventos() {
-                $('#formCrearEvento').off('submit').on('submit', (e) => {
-                    e.preventDefault();
-                    Evento.guardarEvento();
-                });
+        registrarEventos() {
+            $('#formCrearEvento').off('submit').on('submit', (e) => {
+                e.preventDefault();
+                Evento.guardarEvento();
+            });
 
-                $('#formEditarEvento').off('submit').on('submit', (e) => {
-                    e.preventDefault();
-                    Evento.editarEvento();
-                });
+            $('#formEditarEvento').off('submit').on('submit', (e) => {
+                e.preventDefault();
+                Evento.editarEvento();
+            });
 
-                // Delegacion de eventos: las filas se generan dinamicamente por DataTables
-                $('#tblEvento').on('click', '.btn-eliminar', function () {
-                    Evento.eliminarEvento($(this).data('id'));
-                });
-                $('#tblEvento').on('click', '.btn-editar', function () {
-                    Evento.cargarEvento($(this).data('id'));
-                });
+            $('#tblEvento').on('click', '.btn-eliminar', function () {
+                Evento.eliminarEvento($(this).data('id'));
+            });
+            $('#tblEvento').on('click', '.btn-editar', function () {
+                Evento.cargarEvento($(this).data('id'));
+            });
 
-                // Limpia los formularios al cerrar los modales para no arrastrar datos
-                $('#modalCrearEvento').on('hidden.bs.modal', () => $('#formCrearEvento')[0].reset());
-                $('#modalEditarEvento').on('hidden.bs.modal', () => $('#formEditarEvento')[0].reset());
-            },
-            /**
-             * Obtiene el token antifalsificacion del formulario de creacion.
-             * @returns {string} Valor del token.
-             */
-            obtenerToken() {
-                return $('#formCrearEvento [name="__RequestVerificationToken"]').val();
-            },
+            $('#modalCrearEvento').on('hidden.bs.modal', () => {
+                $('#formCrearEvento')[0].reset();
+                const input = document.querySelector('#formCrearEvento .se-banner-input');
+                if (input) actualizarPreview(input);
+            });
+            $('#modalEditarEvento').on('hidden.bs.modal', () => {
+                $('#formEditarEvento')[0].reset();
+                const input = document.querySelector('#formEditarEvento .se-banner-input');
+                if (input) actualizarPreview(input);
+            });
+        },
 
-            /**
-             * Convierte una fecha del servidor al formato que espera un input datetime-local.
-             * @param {string} valor Fecha en formato ISO.
-             * @returns {string} Fecha con formato yyyy-MM-ddTHH:mm en hora local.
-             */
-            formatearFechaInput(valor) {
-                const fecha = new Date(valor);
-                const desfase = fecha.getTimezoneOffset() * 60000;
-                return new Date(fecha - desfase).toISOString().slice(0, 16);
-            },
+        obtenerToken() {
+            return $('#formCrearEvento [name="__RequestVerificationToken"]').val();
+        },
 
-            /**
-             * Envia el formulario de creacion al servidor.
-             */
-            guardarEvento() {
-                Evento.enviarFormulario($('#formCrearEvento'), $('#modalCrearEvento'));
-            },
+        formatearFechaInput(valor) {
+            const fecha = new Date(valor);
+            const desfase = fecha.getTimezoneOffset() * 60000;
+            return new Date(fecha - desfase).toISOString().slice(0, 16);
+        },
 
-            /**
-             * Envia el formulario de edicion al servidor.
-             */
-            editarEvento() {
-                Evento.enviarFormulario($('#formEditarEvento'), $('#modalEditarEvento'));
-            },
+        guardarEvento() {
+            Evento.enviarFormulario($('#formCrearEvento'), $('#modalCrearEvento'));
+        },
 
-            /**
-             * Flujo comun de crear y editar: valida en el navegador, envia el formulario
-             * (incluye el token antifalsificacion) y muestra el resultado de las reglas de negocio.
-             * @param {jQuery} form Formulario a enviar.
-             * @param {jQuery} modal Modal que contiene el formulario.
-             */
-            enviarFormulario(form, modal) {
-                if (!form[0].reportValidity()) {
+        editarEvento() {
+            Evento.enviarFormulario($('#formEditarEvento'), $('#modalEditarEvento'));
+        },
+
+        enviarFormulario(form, modal) {
+            if (!form[0].reportValidity()) {
+                return;
+            }
+
+            const boton = form.find('button[type="submit"]');
+            boton.prop('disabled', true);
+
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+                success: function (respuesta) {
+                    if (respuesta.esCorrecto) {
+                        Swal.fire({
+                            ...swalBase,
+                            title: 'Listo',
+                            text: respuesta.mensaje,
+                            icon: 'success'
+                        });
+                        modal.modal('hide');
+                        Evento.tabla.ajax.reload();
+                    } else {
+                        Swal.fire({
+                            ...swalBase,
+                            icon: 'error',
+                            title: 'No se pudo completar',
+                            text: respuesta.mensaje
+                        });
+                    }
+                },
+                error: function (xhr) {
+                    Evento.mostrarError(xhr);
+                },
+                complete: function () {
+                    boton.prop('disabled', false);
+                }
+            });
+        },
+
+        eliminarEvento(id) {
+            Swal.fire({
+                ...swalBase,
+                title: '¿Eliminar evento?',
+                text: 'Esta acción no se puede deshacer. Si el evento tiene compras asociadas, el servidor rechazará la eliminación.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                customClass: {
+                    ...swalBase.customClass,
+                    confirmButton: 'se-swal-deny-danger'
+                }
+            }).then((result) => {
+                if (!result.isConfirmed) {
                     return;
                 }
 
                 $.ajax({
-                    url: form.attr('action'),
+                    url: '/Evento/EliminarEvento',
                     type: 'POST',
-                    data: form.serialize(),
-                    success: function (respuesta) { // Las reglas de negocio son procesos correctos, se informan con esCorrecto, no con excepciones
+                    headers: { RequestVerificationToken: Evento.obtenerToken() },
+                    data: { id: id },
+                    success: function (respuesta) {
                         if (respuesta.esCorrecto) {
                             Swal.fire({
-                                title: "¡Listo!",
+                                ...swalBase,
+                                title: 'Listo',
                                 text: respuesta.mensaje,
-                                icon: "success"
+                                icon: 'success'
                             });
-                            modal.modal('hide');
                             Evento.tabla.ajax.reload();
-                        }
-                        else {
+                        } else {
                             Swal.fire({
-                                icon: "error",
-                                title: "Oops...",
+                                ...swalBase,
+                                icon: 'error',
+                                title: 'No se pudo eliminar',
                                 text: respuesta.mensaje
                             });
                         }
                     },
-                    error: function (xhr) { // Errores de validacion (400) o no controlados
+                    error: function (xhr) {
                         Evento.mostrarError(xhr);
                     }
                 });
-            },
+            });
+        },
 
-            /**
-             * Pide confirmacion y elimina el evento. El servidor rechaza la eliminacion
-             * si el evento tiene compras asociadas.
-             * @param {number} id Id del evento.
-             */
-            eliminarEvento(id) {
-                Swal.fire({
-                    title: "¿Estás seguro?",
-                    text: "No podrás revertir esta operación.",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Sí, eliminar",
-                    cancelButtonText: "Cancelar"
-                }).then((result) => {
-                    if (!result.isConfirmed) {
+        cargarEvento(id) {
+            $.get(`/Evento/ObtenerEventoPorId?id=${encodeURIComponent(id)}`)
+                .done(function (resultado) {
+                    if (resultado == null) {
+                        Swal.fire({
+                            ...swalBase,
+                            icon: 'error',
+                            title: 'No encontrado',
+                            text: 'No se encontró el evento seleccionado.'
+                        });
                         return;
                     }
 
-                    // EliminarEvento es [HttpPost] con [ValidateAntiForgeryToken]
-                    $.ajax({
-                        url: '/Evento/EliminarEvento',
-                        type: 'POST',
-                        headers: { RequestVerificationToken: Evento.obtenerToken() },
-                        data: { id: id },
-                        success: function (respuesta) {
-                            if (respuesta.esCorrecto) {
-                                Swal.fire({
-                                    title: "¡Listo!",
-                                    text: respuesta.mensaje,
-                                    icon: "success"
-                                });
-                                Evento.tabla.ajax.reload();
-                            }
-                            else {
-                                Swal.fire({
-                                    icon: "error",
-                                    title: "Oops...",
-                                    text: respuesta.mensaje
-                                });
-                            }
-                        },
-                        error: function (xhr) {
-                            Evento.mostrarError(xhr);
-                        }
-                    });
+                    $('#formEditarEvento #Id').val(resultado.id);
+                    $('#formEditarEvento #Nombre').val(resultado.nombre);
+                    $('#formEditarEvento #Descripcion').val(resultado.descripcion);
+                    $('#formEditarEvento #Lugar').val(resultado.lugar);
+                    $('#formEditarEvento #FechaEvento').val(Evento.formatearFechaInput(resultado.fechaEvento));
+                    $('#formEditarEvento #Capacidad').val(resultado.capacidad);
+                    $('#formEditarEvento #PrecioEntrada').val(resultado.precioEntrada);
+                    $('#formEditarEvento #BannerUrl').val(resultado.bannerUrl);
+                    const input = document.querySelector('#formEditarEvento .se-banner-input');
+                    if (input) actualizarPreview(input);
+                    $('#modalEditarEvento').modal('show');
+                })
+                .fail(function (xhr) {
+                    Evento.mostrarError(xhr);
                 });
-            },
+        },
 
-            /**
-             * Obtiene el evento por id, llena el formulario de edicion y abre el modal.
-             * @param {number} id Id del evento.
-             */
-            cargarEvento(id) {
-                $.get(`/Evento/ObtenerEventoPorId?id=${encodeURIComponent(id)}`)
-                    .done(function (resultado) {
-                        if (resultado == null) {
-                            Swal.fire({
-                                icon: "error",
-                                title: "Oops...",
-                                text: "No se encontró el evento seleccionado."
-                            });
-                            return;
-                        }
+        mostrarError(xhr) {
+            let mensaje = 'Ocurrió un error inesperado. Intenta de nuevo.';
 
-                        // Los modales de crear y editar comparten ids, por eso se busca dentro del formulario
-                        $('#formEditarEvento #Id').val(resultado.id);
-                        $('#formEditarEvento #Nombre').val(resultado.nombre);
-                        $('#formEditarEvento #Descripcion').val(resultado.descripcion);
-                        $('#formEditarEvento #Lugar').val(resultado.lugar);
-                        $('#formEditarEvento #FechaEvento').val(Evento.formatearFechaInput(resultado.fechaEvento));
-                        $('#formEditarEvento #Capacidad').val(resultado.capacidad);
-                        $('#formEditarEvento #PrecioEntrada').val(resultado.precioEntrada);
-                        $('#formEditarEvento #BannerUrl').val(resultado.bannerUrl);
-                        $('#modalEditarEvento').modal('show');
-                    })
-                    .fail(function (xhr) {
-                        Evento.mostrarError(xhr);
-                    });
-            },
-
-            /**
-             * Muestra un error de la peticion. Si es un 400 con ModelState, lista los mensajes de validacion.
-             * @param {jqXHR} xhr Respuesta fallida de la peticion.
-             */
-            mostrarError(xhr) {
-                let mensaje = "Ocurrió un error inesperado. Intenta de nuevo.";
-
-                if (xhr.status === 400 && xhr.responseJSON) {
-                    const errores = Object.values(xhr.responseJSON.errors ?? xhr.responseJSON).flat();
-                    if (errores.length > 0) {
-                        mensaje = errores.join('\n');
-                    }
+            if (xhr.status === 400 && xhr.responseJSON) {
+                const errores = Object.values(xhr.responseJSON.errors ?? xhr.responseJSON).flat();
+                if (errores.length > 0) {
+                    mensaje = errores.join('\n');
                 }
-
-                Swal.fire({
-                    icon: "error",
-                    title: "Oops...",
-                    text: mensaje
-                });
             }
-        };
 
-        $(document).ready(() => Evento.init());
+            Swal.fire({
+                ...swalBase,
+                icon: 'error',
+                title: 'Error de validación',
+                text: mensaje
+            });
+        }
+    };
 
-    })();
+    $(document).ready(() => Evento.init());
+})();

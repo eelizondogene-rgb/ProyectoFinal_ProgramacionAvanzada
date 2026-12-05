@@ -7,9 +7,16 @@
         || string.Equals(controllerActual, "Login", StringComparison.OrdinalIgnoreCase)
         || string.Equals(controllerActual, "Seleccion", StringComparison.OrdinalIgnoreCase)
         || string.Equals(controllerActual, "Boletos", StringComparison.OrdinalIgnoreCase);
+    var esAdmin = string.Equals(controllerActual, "Evento", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(controllerActual, "Usuario", StringComparison.OrdinalIgnoreCase);
     var mainBleed = ViewData["MainBleed"] as bool? == true;
     var bodyExtra = ViewData["BodyClass"] as string ?? string.Empty;
-    var bodyClass = $"se-shell{(esPublica ? " se-page-public" : string.Empty)} {bodyExtra}".Trim();
+    var themeClass = esPublica || esAdmin ? " se-page-public" : string.Empty;
+    if (esAdmin)
+    {
+        themeClass += " se-page-admin";
+    }
+    var bodyClass = $"se-shell{themeClass} {bodyExtra}".Trim();
     var mainClass = mainBleed ? "se-main se-main-bleed" : "se-main se-main-contained";
 
     bool EsActivo(string controller, string? action = null)
@@ -46,6 +53,7 @@
     <link rel="stylesheet" href="~/css/tema-se.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/seleccion.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/boletos.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
 
 <body class="@bodyClass">

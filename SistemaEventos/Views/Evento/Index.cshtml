@@ -1,42 +1,57 @@
 ﻿@{
     ViewData["Title"] = "Eventos";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-admin-eventos";
 }
 
 <link rel="stylesheet" href="~/css/evento.css" asp-append-version="true" />
 
-<div class="duenno-page">
+<div class="se-admin">
+    <div class="se-admin-header">
+        <div>
+            <span class="se-admin-kicker">PANEL ADMINISTRATIVO</span>
+            <h1>Administración de eventos</h1>
+            <p>Gestiona el catálogo de eventos, capacidad y precios de entrada.</p>
+        </div>
+        <button type="button"
+                class="se-admin-btn se-admin-btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#modalCrearEvento">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Nuevo evento
+        </button>
+    </div>
 
-    <div class="page-header">
-        <div class="page-header-content">
-            <div>
-                <h1 class="page-title">
-                    <i class="bi bi-people-fill"></i> Eventos
-                </h1>
-                <p class="page-subtitle">Administración de los eventos del sistema</p>
-            </div>
-            <button type="button" class="btn btn-crear" data-bs-toggle="modal" data-bs-target="#modalCrearEvento">
-                <i class="bi bi-plus-lg"></i> Nuevo Evento
-            </button>
+    <div class="se-admin-stats" aria-live="polite">
+        <div class="se-admin-stat">
+            <span class="se-admin-stat-label">Total de eventos</span>
+            <span class="se-admin-stat-value" id="seStatTotal">—</span>
+        </div>
+        <div class="se-admin-stat">
+            <span class="se-admin-stat-label">Próximos</span>
+            <span class="se-admin-stat-value" id="seStatProximos">—</span>
+        </div>
+        <div class="se-admin-stat">
+            <span class="se-admin-stat-label">Capacidad total</span>
+            <span class="se-admin-stat-value" id="seStatCapacidad">—</span>
         </div>
     </div>
 
-    <div class="table-card">
-        <div class="table-card-header">
-            <h2 class="table-card-title">
-                <i class="bi bi-list-ul"></i> Lista de Eventos
-            </h2>
+    <div class="se-admin-card">
+        <div class="se-admin-card-header">
+            <h2>Lista de eventos</h2>
         </div>
-        <div class="table-responsive">
-            <table id="tblEvento" class="table table-duenno" style="width:100%">
+        <div class="se-admin-table-wrap">
+            <table id="tblEvento" class="table table-hover align-middle w-100">
                 <thead>
                     <tr>
-                        <th style="width:6%"><div class="th-content"><i class="bi bi-hash"></i> Id</div></th>
-                        <th><div class="th-content"><i class="bi bi-person"></i> Nombre</div></th>
-                        <th><div class="th-content"><i class="bi bi-person-vcard"></i> Lugar</div></th>
-                        <th><div class="th-content"><i class="bi bi-person-vcard"></i> Fecha</div></th>
-                        <th style="width:10%"><div class="th-content"><i class="bi bi-calendar3"></i> Capacidad</div></th>
-                        <th style="width:10%"><div class="th-content"><i class="bi bi-cash-coin"></i> Precio</div></th>
-                        <th><div class="th-content"><i class="bi bi-gear"></i> Acciones</div></th>
+                        <th style="width:5%">Id</th>
+                        <th>Evento</th>
+                        <th>Lugar</th>
+                        <th>Fecha</th>
+                        <th style="width:9%">Capacidad</th>
+                        <th style="width:10%">Precio</th>
+                        <th style="width:18%">Acciones</th>
                     </tr>
                 </thead>
                 <tbody></tbody>
