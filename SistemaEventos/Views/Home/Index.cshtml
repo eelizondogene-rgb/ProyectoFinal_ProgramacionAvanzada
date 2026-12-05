@@ -27,7 +27,7 @@
     {
         <div class="eventos-filtros mb-4" role="search">
             <div><label for="buscarEvento" class="form-label fw-semibold">Buscar evento o lugar</label><input id="buscarEvento" type="search" class="form-control" placeholder="Ej. concierto, San José" /></div>
-            <div><label for="filtroEvento" class="form-label fw-semibold">Disponibilidad</label><select id="filtroEvento" class="form-select"><option value="todos">Todos los eventos</option><option value="disponible">Con entradas</option><option value="agotado">Agotados</option></select></div>
+            <div><label for="filtroEvento" class="form-label fw-semibold">Disponibilidad</label><select id="filtroEvento" class="form-select"><option value="todos">Todos los eventos</option><option value="disponible">Disponibles</option><option value="agotado">Agotados</option></select></div>
             <div class="align-self-end"><span id="cantidadVisible" class="small text-muted" role="status">@Model.Count resultados</span></div>
         </div>
     }
@@ -58,7 +58,7 @@
                             <div class="mt-auto">
                                 <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
                                     <span class="fw-bold fs-5">@evento.PrecioEntrada.ToString("C0", cultura)</span>
-                                    <span class="small text-muted">@evento.AsientosDisponibles libres</span>
+                                    <span class="small text-muted">@evento.AsientosDisponibles @(evento.AsientosDisponibles == 1 ? "libre" : "libres")</span>
                                 </div>
                                 <a asp-controller="Home" asp-action="Detalle" asp-route-id="@evento.Id" class="btn btn-primary w-100">Ver detalles</a>
                             </div>
