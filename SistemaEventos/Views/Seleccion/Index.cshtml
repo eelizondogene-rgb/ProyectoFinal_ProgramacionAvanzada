@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Selección de asientos";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-seleccion";
 
     var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
 
@@ -15,300 +17,278 @@
         .GroupBy(a => a.Fila)
         .OrderBy(g => g.Key)
         .ToList();
+
+    // Bloques solo visuales: 3 | 4 | 3 sobre las mismas columnas originales
+    var bloqueIzq = columnas.Where(c => c <= 3).ToList();
+    var bloqueCen = columnas.Where(c => c >= 4 && c <= 7).ToList();
+    var bloqueDer = columnas.Where(c => c >= 8).ToList();
+
+    if (bloqueIzq.Count + bloqueCen.Count + bloqueDer.Count != columnas.Count)
+    {
+        var tercio = Math.Max(1, columnas.Count / 3);
+        bloqueIzq = columnas.Take(tercio).ToList();
+        bloqueDer = columnas.Skip(Math.Max(tercio, columnas.Count - tercio)).ToList();
+        bloqueCen = columnas.Skip(bloqueIzq.Count)
+            .Take(columnas.Count - bloqueIzq.Count - bloqueDer.Count)
+            .ToList();
+    }
+
+    string LetraFila(IGrouping<int, SistemaEventos.Application.DTOs.AsientoDisponibleDto> filaGrupo)
+    {
+        var primero = filaGrupo.OrderBy(a => a.Columna).First();
+        if (!string.IsNullOrEmpty(primero.Etiqueta) && char.IsLetter(primero.Etiqueta[0]))
+        {
+            return char.ToUpperInvariant(primero.Etiqueta[0]).ToString();
+        }
+
+        return primero.Fila.ToString();
+    }
+
+    var bloques = new[]
+    {
+        new { Clase = "se-block-left", Cols = bloqueIzq, LabelIzq = true, LabelDer = false },
+        new { Clase = "se-block-center", Cols = bloqueCen, LabelIzq = false, LabelDer = false },
+        new { Clase = "se-block-right", Cols = bloqueDer, LabelIzq = false, LabelDer = true }
+    };
 }
 
-<style>
-    .seleccion-mapa {
-        overflow-x: auto;
-    }
+<div class="se-seleccion">
+    <div class="se-seleccion-grid">
+        <div class="se-seleccion-main">
+            <header class="se-seleccion-header">
+                <span class="se-seleccion-kicker">SELECCIÓN DE ASIENTOS</span>
+                <h1>@Model.Nombre</h1>
+                <p class="se-text-muted mb-0">Elige tus asientos y continúa al resumen. La disponibilidad se confirma al comprar.</p>
 
-    .seleccion-grilla {
-        display: grid;
-        gap: 0.35rem;
-        min-width: 40rem;
-        align-items: stretch;
-    }
+                <div class="se-seleccion-meta">
+                    <div>Capacidad: <strong>@Model.Capacidad</strong></div>
+                    <div>Precio por entrada: <strong>@Model.PrecioEntrada.ToString("C0", cultura)</strong></div>
+                </div>
+            </header>
 
-    .seleccion-eje {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 2.5rem;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--bs-secondary-color);
-    }
+            <form id="formSeleccionMapa"
+                  asp-controller="Seleccion"
+                  asp-action="Resumen"
+                  method="post">
 
-    .seleccion-celda .btn {
-        width: 100%;
-        min-height: 2.5rem;
-        padding: 0.25rem;
-        font-size: 0.8rem;
-    }
+                @Html.AntiForgeryToken()
 
-    .seleccion-leyenda {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem 1.5rem;
-    }
+                <input type="hidden" asp-for="EventoId" />
 
-    .seleccion-muestra {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 2.75rem;
-        min-height: 2rem;
-        margin-right: 0.4rem;
-        border-radius: 0.375rem;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
 
-    .seleccion-muestra-disponible {
-        color: var(--bs-primary);
-        background: transparent;
-        border: 1px solid var(--bs-primary);
-    }
+                <p id="seSeleccionError"
+                   class="se-seleccion-error"
+                   role="alert"
+                   tabindex="-1"
+                   hidden>
+                    Selecciona al menos un asiento para continuar al resumen.
+                </p>
 
-    .seleccion-muestra-seleccionado {
-        color: #fff;
-        background: var(--bs-primary);
-        border: 1px solid var(--bs-primary);
-    }
-
-    .seleccion-muestra-ocupado,
-    .seleccion-ocupado .seleccion-asiento-ocupado {
-        color: #fff;
-        background: #6c757d;
-        border: 1px solid #6c757d;
-        cursor: not-allowed;
-    }
-
-    .seleccion-ocupado .seleccion-asiento-ocupado,
-    .seleccion-fuera-cupo .seleccion-asiento-cupo {
-        pointer-events: none;
-    }
-
-    .seleccion-muestra-cupo,
-    .seleccion-fuera-cupo .seleccion-asiento-cupo {
-        color: var(--bs-secondary-color);
-        background: transparent;
-        border: 1px dashed var(--bs-border-color);
-        cursor: not-allowed;
-    }
-</style>
-
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-xl-10">
-            <div class="card shadow border-0 rounded-4">
-                <div class="card-body p-4 p-md-5">
-
-                    <h2 class="fw-bold mb-2">@Model.Nombre</h2>
-                    <p class="text-muted mb-4">
-                        Selecciona los asientos y continúa al resumen.
-                    </p>
-
-                    <div class="row mb-4">
-                        <div class="col-sm-6 mb-3 mb-sm-0">
-                            <span class="text-muted">Capacidad</span>
-                            <div class="fw-semibold">@Model.Capacidad</div>
-                        </div>
-                        <div class="col-sm-6">
-                            <span class="text-muted">Precio por entrada</span>
-                            <div class="fw-semibold">@Model.PrecioEntrada.ToString("C0", cultura)</div>
-                        </div>
+                @if (filas.Count == 0)
+                {
+                    <div class="alert alert-info" role="status">
+                        No hay asientos para mostrar.
                     </div>
+                }
+                else
+                {
+                    <fieldset>
+                        <legend class="visually-hidden">Mapa de asientos</legend>
 
-                    <form id="formSeleccionMapa"
-                          asp-controller="Seleccion"
-                          asp-action="Resumen"
-                          method="post">
+                        <div class="visually-hidden" aria-hidden="true">
+                            @foreach (var columna in columnas)
+                            {
+                                <span id="columna-@columna">@columna</span>
+                            }
+                            @foreach (var fila in filas)
+                            {
+                                <span id="fila-@fila.Key">@LetraFila(fila)</span>
+                            }
+                        </div>
 
-                        @Html.AntiForgeryToken()
+                        <ul class="seleccion-leyenda list-unstyled"
+                            aria-label="Leyenda del mapa">
+                            <li>
+                                <span class="seleccion-muestra seleccion-muestra-disponible" aria-hidden="true"></span>
+                                Disponible
+                            </li>
+                            <li>
+                                <span class="seleccion-muestra seleccion-muestra-seleccionado" aria-hidden="true"></span>
+                                Seleccionado
+                            </li>
+                            <li>
+                                <span class="seleccion-muestra seleccion-muestra-ocupado" aria-hidden="true"></span>
+                                Ocupado
+                            </li>
+                            <li>
+                                <span class="seleccion-muestra seleccion-muestra-cupo" aria-hidden="true"></span>
+                                Fuera de cupo
+                            </li>
+                        </ul>
 
-                        <input type="hidden" asp-for="EventoId" />
-
-                        <div asp-validation-summary="ModelOnly"
-                             class="text-danger mb-3"></div>
-
-                        @if (filas.Count == 0)
-                        {
-                            <div class="alert alert-info" role="status">
-                                No hay asientos para mostrar.
+                        <div class="seleccion-mapa se-venue">
+                            <div class="se-venue-stage" aria-hidden="true">
+                                <svg class="se-venue-stage-svg" viewBox="0 0 1000 220" preserveAspectRatio="xMidYMid meet" focusable="false">
+                                    <defs>
+                                        <linearGradient id="seStageTop" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#ddd6fe" />
+                                            <stop offset="45%" stop-color="#8b5cf6" />
+                                            <stop offset="100%" stop-color="#312e81" />
+                                        </linearGradient>
+                                        <linearGradient id="seStageSide" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#6d28d9" />
+                                            <stop offset="100%" stop-color="#1e1b4b" />
+                                        </linearGradient>
+                                        <radialGradient id="seStageGlow" cx="50%" cy="35%" r="55%">
+                                            <stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.85" />
+                                            <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0" />
+                                        </radialGradient>
+                                    </defs>
+                                    <ellipse cx="500" cy="48" rx="340" ry="40" fill="url(#seStageGlow)" />
+                                    <polygon points="150,68 850,68 770,148 230,148" fill="url(#seStageTop)" stroke="#ede9fe" stroke-width="2" />
+                                    <polygon points="230,148 770,148 805,192 195,192" fill="url(#seStageSide)" />
+                                    <text x="500" y="120" text-anchor="middle" fill="#faf5ff" font-size="28" font-weight="800" letter-spacing="8">ESCENARIO</text>
+                                </svg>
                             </div>
-                        }
-                        else
-                        {
-                            <fieldset>
-                                <legend class="fs-6 fw-semibold mb-3">
-                                    Mapa de asientos
-                                </legend>
 
-                                <ul class="seleccion-leyenda list-unstyled mb-3"
-                                    aria-label="Leyenda del mapa">
-                                    <li>
-                                        <span class="seleccion-muestra seleccion-muestra-disponible"
-                                              aria-hidden="true">A1</span>
-                                        Disponible
-                                    </li>
-                                    <li>
-                                        <span class="seleccion-muestra seleccion-muestra-seleccionado"
-                                              aria-hidden="true">A1</span>
-                                        Seleccionado
-                                    </li>
-                                    <li>
-                                        <span class="seleccion-muestra seleccion-muestra-ocupado"
-                                              aria-hidden="true">A1</span>
-                                        Ocupado
-                                    </li>
-                                    <li>
-                                        <span class="seleccion-muestra seleccion-muestra-cupo"
-                                              aria-hidden="true">A1</span>
-                                        Fuera de cupo
-                                    </li>
-                                </ul>
+                            <div class="se-venue-bowl">
+                                @for (var b = 0; b < bloques.Length; b++)
+                                {
+                                    var bloque = bloques[b];
+                                    if (b > 0)
+                                    {
+                                        <div class="se-aisle" aria-hidden="true"><span></span></div>
+                                    }
 
-                                <div class="seleccion-mapa">
-                                    <div class="seleccion-grilla"
-                                         style="grid-template-columns: auto repeat(@columnas.Count, minmax(2.75rem, 1fr));">
-
-                                        <span class="seleccion-eje" aria-hidden="true"></span>
-
-                                        @foreach (var columna in columnas)
-                                        {
-                                            <span class="seleccion-eje"
-                                                  id="columna-@columna">
-                                                @columna
-                                            </span>
-                                        }
-
+                                    <div class="se-block @bloque.Clase">
                                         @foreach (var fila in filas)
                                         {
-                                            var ordenados = fila.OrderBy(a => a.Columna).ToList();
-                                            var primero = ordenados[0];
-                                            var letra = !string.IsNullOrEmpty(primero.Etiqueta)
-                                                && char.IsLetter(primero.Etiqueta[0])
-                                                ? char.ToUpperInvariant(primero.Etiqueta[0]).ToString()
-                                                : primero.Fila.ToString();
-
-                                            <span class="seleccion-eje"
-                                                  id="fila-@primero.Fila">
-                                                @letra
-                                            </span>
-
-                                            @foreach (var asiento in ordenados)
+                                            var ordenados = fila.OrderBy(a => a.Columna)
+                                                .Where(a => bloque.Cols.Contains(a.Columna))
+                                                .ToList();
+                                            if (ordenados.Count == 0)
                                             {
-                                                var identificador = $"asiento-{asiento.Fila}-{asiento.Columna}";
-                                                var fueraDeCupo = !asiento.Habilitado && !asiento.Ocupado;
-                                                var seleccionado = asiento.Seleccionado && asiento.Habilitado && !asiento.Ocupado;
-                                                var claseCelda = asiento.Ocupado
-                                                    ? "seleccion-ocupado seleccion-bloqueado"
-                                                    : fueraDeCupo
-                                                        ? "seleccion-fuera-cupo seleccion-bloqueado"
-                                                        : null;
+                                                continue;
+                                            }
 
-                                                <div class="seleccion-celda @claseCelda">
-                                                    @if (asiento.Ocupado)
+                                            var letra = LetraFila(fila);
+
+                                            <div class="se-fila" style="--fila:@fila.Key">
+                                                @if (bloque.LabelIzq)
+                                                {
+                                                    <span class="se-fila-label" aria-hidden="true">@letra</span>
+                                                }
+                                                <div class="se-fila-asientos">
+                                                    @foreach (var asiento in ordenados)
                                                     {
-                                                        <span class="btn seleccion-asiento-ocupado"
-                                                              aria-disabled="true"
-                                                              aria-label="Asiento @asiento.Etiqueta ocupado"
-                                                              title="Ocupado">
-                                                            @asiento.Etiqueta
-                                                        </span>
-                                                    }
-                                                    else if (fueraDeCupo)
-                                                    {
-                                                        <span class="btn seleccion-asiento-cupo"
-                                                              aria-disabled="true"
-                                                              aria-label="Asiento @asiento.Etiqueta fuera de cupo"
-                                                              title="Fuera de cupo">
-                                                            @asiento.Etiqueta
-                                                        </span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <input type="checkbox"
-                                                               class="btn-check"
-                                                               name="Posiciones"
-                                                               id="@identificador"
-                                                               value="@($"{asiento.Fila}-{asiento.Columna}")"
-                                                               autocomplete="off"
-                                                               aria-label="Asiento @asiento.Etiqueta"
-                                                               aria-describedby="fila-@asiento.Fila columna-@asiento.Columna"
-                                                               @(seleccionado ? "checked" : null) />
-                                                        <label class="btn btn-outline-primary"
-                                                               for="@identificador">
-                                                            @asiento.Etiqueta
-                                                        </label>
+                                                        var identificador = $"asiento-{asiento.Fila}-{asiento.Columna}";
+                                                        var fueraDeCupo = !asiento.Habilitado && !asiento.Ocupado;
+                                                        var seleccionado = asiento.Seleccionado && asiento.Habilitado && !asiento.Ocupado;
+                                                        var claseCelda = asiento.Ocupado
+                                                            ? "seleccion-ocupado seleccion-bloqueado"
+                                                            : fueraDeCupo
+                                                                ? "seleccion-fuera-cupo seleccion-bloqueado"
+                                                                : null;
+
+                                                        <div class="seleccion-celda @claseCelda">
+                                                            @if (asiento.Ocupado)
+                                                            {
+                                                                <span class="btn seleccion-asiento-ocupado"
+                                                                      aria-disabled="true"
+                                                                      aria-label="Asiento @asiento.Etiqueta ocupado"
+                                                                      title="Ocupado">
+                                                                    @asiento.Etiqueta
+                                                                </span>
+                                                            }
+                                                            else if (fueraDeCupo)
+                                                            {
+                                                                <span class="btn seleccion-asiento-cupo"
+                                                                      aria-disabled="true"
+                                                                      aria-label="Asiento @asiento.Etiqueta fuera de cupo"
+                                                                      title="Fuera de cupo">
+                                                                    @asiento.Etiqueta
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <input type="checkbox"
+                                                                       class="btn-check"
+                                                                       name="Posiciones"
+                                                                       id="@identificador"
+                                                                       value="@($"{asiento.Fila}-{asiento.Columna}")"
+                                                                       autocomplete="off"
+                                                                       aria-label="Asiento @asiento.Etiqueta"
+                                                                       aria-describedby="fila-@asiento.Fila columna-@asiento.Columna"
+                                                                       @(seleccionado ? "checked" : null) />
+                                                                <label class="btn btn-outline-primary"
+                                                                       for="@identificador">
+                                                                    @asiento.Etiqueta
+                                                                </label>
+                                                            }
+                                                        </div>
                                                     }
                                                 </div>
-                                            }
+                                                @if (bloque.LabelDer)
+                                                {
+                                                    <span class="se-fila-label" aria-hidden="true">@letra</span>
+                                                }
+                                            </div>
                                         }
                                     </div>
-                                </div>
-                            </fieldset>
-                        }
+                                }
+                            </div>
+                        </div>
+                    </fieldset>
+                }
 
-                        <button type="submit"
-                                class="btn btn-primary w-100 py-2 mt-4">
-                            Continuar al resumen
-                        </button>
-                    </form>
+                <div class="se-seleccion-actions d-lg-none mt-3">
+                    <button type="submit"
+                            class="se-btn se-btn-primary w-100 se-continuar-btn"
+                            disabled>
+                        Continuar al resumen
+                    </button>
+                </div>
+            </form>
+        </div>
 
+        <aside class="se-seleccion-side"
+               id="seSeleccionResumen"
+               data-precio="@Model.PrecioEntrada"
+               aria-live="polite">
+            <h2>Tu selección</h2>
+            <div id="seSeleccionChips" class="se-seleccion-chips" aria-label="Asientos seleccionados"></div>
+            <p id="seSeleccionChipsVacio" class="se-seleccion-empty-chips mb-3">
+                Aún no has seleccionado asientos.
+            </p>
+            <div class="se-seleccion-totals">
+                <div>
+                    <span>Cantidad</span>
+                    <strong id="seSeleccionCantidad">0</strong>
+                </div>
+                <div>
+                    <span>Precio unitario</span>
+                    <strong id="seSeleccionUnitario">@Model.PrecioEntrada.ToString("C0", cultura)</strong>
+                </div>
+                <div>
+                    <span>Total estimado</span>
+                    <strong id="seSeleccionTotal" class="se-seleccion-total-value">₡0</strong>
                 </div>
             </div>
-        </div>
+            <p class="se-seleccion-note">
+                Este total es informativo. El monto y la disponibilidad se validan en el servidor al confirmar.
+            </p>
+            <button type="submit"
+                    form="formSeleccionMapa"
+                    class="se-btn se-btn-primary w-100 se-continuar-btn"
+                    disabled>
+                Continuar al resumen
+            </button>
+        </aside>
     </div>
 </div>
 
-<script>
-    (function () {
-        var formulario = document.getElementById('formSeleccionMapa');
-
-        if (!formulario) {
-            return;
-        }
-
-        var retirarOcupado = function (origen) {
-            var celda = origen && origen.closest
-                ? origen.closest('.seleccion-bloqueado')
-                : null;
-
-            if (!celda) {
-                return false;
-            }
-
-            celda.querySelectorAll('input').forEach(function (entrada) {
-                entrada.checked = false;
-                entrada.disabled = true;
-                entrada.removeAttribute('name');
-            });
-
-            return true;
-        };
-
-        formulario.addEventListener('click', function (evento) {
-            if (retirarOcupado(evento.target)) {
-                evento.preventDefault();
-                evento.stopPropagation();
-            }
-        }, true);
-
-        formulario.addEventListener('change', function (evento) {
-            if (retirarOcupado(evento.target)) {
-                evento.preventDefault();
-                evento.stopPropagation();
-            }
-        }, true);
-
-        formulario.addEventListener('submit', function () {
-            formulario.querySelectorAll('.seleccion-bloqueado input').forEach(function (entrada) {
-                entrada.checked = false;
-                entrada.disabled = true;
-                entrada.removeAttribute('name');
-            });
-        });
-    })();
-</script>
+@section Scripts {
+    <script src="~/js/seleccion.js" asp-append-version="true"></script>
+}

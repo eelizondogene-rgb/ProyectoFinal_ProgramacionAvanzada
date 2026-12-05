@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Compra confirmada";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-seleccion";
 
     var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
 
@@ -32,66 +34,79 @@
     }
 }
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-xl-10">
-            <div class="card shadow border-0 rounded-4">
-                <div class="card-body p-4 p-md-5">
+<div class="se-seleccion">
+    <div class="se-confirm se-animate-in">
+        <div class="se-confirm-success">
+            <svg class="se-confirm-icon" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+                <circle cx="36" cy="36" r="32" stroke="currentColor" stroke-width="4" opacity="0.35"/>
+                <circle cx="36" cy="36" r="24" stroke="currentColor" stroke-width="4"/>
+                <path d="M24 37.5l8 8 16-18" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="se-seleccion-kicker">COMPRA CONFIRMADA</span>
+            <h1 class="mt-2">@Model.Nombre</h1>
+            <p class="se-text-muted mb-0">
+                La compra número <strong class="text-white">@Model.CompraId</strong> quedó registrada.
+                Esta pantalla solo muestra el resultado.
+            </p>
+        </div>
 
-                    <p class="text-muted mb-1">Compra confirmada</p>
-                    <h2 class="fw-bold mb-2">@Model.Nombre</h2>
+        <h2 class="h6 fw-semibold mb-3">Asientos comprados</h2>
 
-                    <div class="alert alert-success" role="status">
-                        La compra número @Model.CompraId quedó registrada.
-                        Esta pantalla solo muestra el resultado.
-                    </div>
-
-                    <h3 class="fs-6 fw-semibold mb-3">Asientos comprados</h3>
-
-                    @if (Model.Posiciones.Count == 0)
-                    {
-                        <div class="alert alert-info" role="status">
-                            No hay asientos registrados en esta compra.
-                        </div>
-                    }
-                    else
-                    {
-                        <ul class="list-unstyled d-flex flex-wrap gap-2 mb-4"
-                            aria-label="Asientos comprados">
-                            @foreach (var posicion in Model.Posiciones)
-                            {
-                                <li>
-                                    <span class="badge text-bg-primary fs-6">
-                                        @EtiquetaVisible(posicion)
-                                    </span>
-                                </li>
-                            }
-                        </ul>
-                    }
-
-                    <dl class="row mb-4">
-                        <dt class="col-sm-6">Número de compra</dt>
-                        <dd class="col-sm-6">@Model.CompraId</dd>
-
-                        <dt class="col-sm-6">Cantidad de entradas</dt>
-                        <dd class="col-sm-6">@Model.Cantidad</dd>
-
-                        <dt class="col-sm-6">Precio por entrada</dt>
-                        <dd class="col-sm-6">@Colones(Model.PrecioEntrada)</dd>
-
-                        <dt class="col-sm-6">Total</dt>
-                        <dd class="col-sm-6 fw-semibold">@Colones(Model.Total)</dd>
-                    </dl>
-
-                    <a class="btn btn-outline-primary w-100 py-2"
-                       asp-controller="Seleccion"
-                       asp-action="Index"
-                       asp-route-eventoId="@Model.EventoId">
-                        Volver al mapa de asientos
-                    </a>
-
-                </div>
+        @if (Model.Posiciones.Count == 0)
+        {
+            <div class="se-checkout-alert" role="status">
+                No hay asientos registrados en esta compra.
             </div>
+        }
+        else
+        {
+            <ul class="se-confirm-list"
+                aria-label="Asientos comprados">
+                @foreach (var posicion in Model.Posiciones)
+                {
+                    <li>
+                        <span class="badge">@EtiquetaVisible(posicion)</span>
+                    </li>
+                }
+            </ul>
+        }
+
+        <div class="se-confirm-dl">
+            <div>
+                <span>Número de compra</span>
+                <strong>@Model.CompraId</strong>
+            </div>
+            <div>
+                <span>Cantidad de entradas</span>
+                <strong>@Model.Cantidad</strong>
+            </div>
+            <div>
+                <span>Precio por entrada</span>
+                <strong>@Colones(Model.PrecioEntrada)</strong>
+            </div>
+            <div class="se-confirm-total">
+                <span>Total</span>
+                <strong>@Colones(Model.Total)</strong>
+            </div>
+        </div>
+
+        <div class="se-confirm-actions">
+            <a class="se-btn se-btn-primary w-100"
+               asp-controller="Boletos"
+               asp-action="Index">
+                Ver mis boletos
+            </a>
+            <a class="se-btn se-btn-secondary w-100"
+               asp-controller="Home"
+               asp-action="Index">
+                Explorar eventos
+            </a>
+            <a class="se-btn se-btn-ghost w-100"
+               asp-controller="Seleccion"
+               asp-action="Index"
+               asp-route-eventoId="@Model.EventoId">
+                Volver al mapa de asientos
+            </a>
         </div>
     </div>
 </div>

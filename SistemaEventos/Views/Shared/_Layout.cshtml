@@ -4,7 +4,9 @@
     var controllerActual = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
     var actionActual = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
     var esPublica = string.Equals(controllerActual, "Home", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(controllerActual, "Login", StringComparison.OrdinalIgnoreCase);
+        || string.Equals(controllerActual, "Login", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(controllerActual, "Seleccion", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(controllerActual, "Boletos", StringComparison.OrdinalIgnoreCase);
     var mainBleed = ViewData["MainBleed"] as bool? == true;
     var bodyExtra = ViewData["BodyClass"] as string ?? string.Empty;
     var bodyClass = $"se-shell{(esPublica ? " se-page-public" : string.Empty)} {bodyExtra}".Trim();
@@ -42,6 +44,8 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="~/css/catalogo.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/tema-se.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/seleccion.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/boletos.css" asp-append-version="true" />
 </head>
 
 <body class="@bodyClass">
