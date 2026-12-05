@@ -1,41 +1,105 @@
 @model List<SistemaEventos.Application.DTOs.EventoPublicoDto>
 @{
     ViewData["Title"] = "Inicio";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-home";
     var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+
+    string ResolverImagenLocal(string nombre, string descripcion)
+    {
+        var texto = $"{nombre} {descripcion}".ToLowerInvariant();
+        if (texto.Contains("festival") || texto.Contains("feria"))
+            return Url.Content("~/images/events/festival.webp");
+        if (texto.Contains("teatro") || texto.Contains("obra") || texto.Contains("comedia") || texto.Contains("drama"))
+            return Url.Content("~/images/events/theater.webp");
+        if (texto.Contains("futbol") || texto.Contains("fútbol") || texto.Contains("deporte") ||
+            texto.Contains("partido") || texto.Contains("estadio") || texto.Contains("sport"))
+            return Url.Content("~/images/events/sports.webp");
+        if (texto.Contains("concierto") || texto.Contains("musica") || texto.Contains("música") ||
+            texto.Contains("banda") || texto.Contains("live") || texto.Contains("show"))
+            return Url.Content("~/images/events/concert.webp");
+        return Url.Content("~/images/events/default-event.webp");
+    }
+
+    bool UsarBannerRemoto(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return false;
+        if (url.Contains("placehold.co", StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (url.Contains("placeholder", StringComparison.OrdinalIgnoreCase))
+            return false;
+        return true;
+    }
+
+    string TextoEventos(int cantidad) =>
+        cantidad == 1 ? "1 evento" : $"{cantidad} eventos";
 }
 
-<section class="eventos-hero mb-5">
-    <div class="eventos-hero-art" aria-hidden="true"><div class="eventos-art-ticket"><span>LIVE / 01</span><strong>EVENT<br />PASS</strong><small>GOOD MOMENTS • LIVE</small><i></i></div></div>
-    <div class="eventos-hero-content">
-        <span class="eventos-kicker">TU PRÓXIMA EXPERIENCIA</span>
-        <h1 class="display-5 fw-bold mt-3 mb-3">Los mejores momentos<br />empiezan aquí.</h1>
-        <p class="mb-4">Descubre los próximos eventos, elige tu asiento y asegura tu entrada en un solo lugar.</p>
-        <a href="#proximos-eventos" class="btn btn-light btn-lg fw-semibold">Explorar eventos</a>
+<section class="se-home-hero" aria-label="Presentación">
+    <div class="se-home-hero-media" aria-hidden="true">
+        <img src="~/images/events/hero-concert.webp"
+             asp-append-version="true"
+             alt=""
+             width="1920"
+             height="1080" />
+    </div>
+    <div class="se-home-hero-overlay" aria-hidden="true"></div>
+    <div class="se-home-hero-glow" aria-hidden="true"></div>
+    <div class="se-home-hero-content se-animate-in">
+        <span class="se-kicker">TU PRÓXIMA EXPERIENCIA</span>
+        <h1>Vive momentos inolvidables.</h1>
+        <p class="se-animate-in-delay">
+            Descubre los mejores eventos de Costa Rica y reserva tu próximo asiento.
+        </p>
+        <a href="#proximos-eventos" class="se-btn se-btn-primary se-btn-lg">
+            Explorar eventos
+        </a>
     </div>
 </section>
 
-<section id="proximos-eventos">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+<section id="proximos-eventos" class="se-catalog">
+    <div class="se-catalog-header">
         <div>
-            <span class="eventos-kicker text-primary">AGENDA</span>
-            <h2 class="fw-bold mb-1">Próximos eventos</h2>
-            <p class="text-muted mb-0">Encuentra tu próxima experiencia.</p>
+            <span class="se-kicker">AGENDA</span>
+            <h2>Próximos eventos</h2>
+            <p class="se-text-muted mb-0">Encuentra tu próxima experiencia.</p>
         </div>
-        <span class="text-muted">@Model.Count evento(s)</span>
+        <span class="se-catalog-count">@TextoEventos(Model.Count)</span>
     </div>
+
     @if (Model.Count > 0)
     {
-        <div class="eventos-filtros mb-4" role="search">
-            <div><label for="buscarEvento" class="form-label fw-semibold">Buscar evento o lugar</label><input id="buscarEvento" type="search" class="form-control" placeholder="Ej. concierto, San José" /></div>
-            <div><label for="filtroEvento" class="form-label fw-semibold">Disponibilidad</label><select id="filtroEvento" class="form-select"><option value="todos">Todos los eventos</option><option value="disponible">Disponibles</option><option value="agotado">Agotados</option></select></div>
-            <div class="align-self-end"><span id="cantidadVisible" class="small text-muted" role="status">@Model.Count resultados</span></div>
+        <div class="se-filtros" role="search">
+            <div>
+                <label for="buscarEvento" class="form-label">Buscar evento o lugar</label>
+                <input id="buscarEvento"
+                       type="search"
+                       class="form-control"
+                       placeholder="Ej. concierto, San José"
+                       autocomplete="off" />
+            </div>
+            <div>
+                <label for="filtroEvento" class="form-label">Disponibilidad</label>
+                <select id="filtroEvento" class="form-select">
+                    <option value="todos">Todos los eventos</option>
+                    <option value="disponible">Disponibles</option>
+                    <option value="agotado">Agotados</option>
+                </select>
+            </div>
+            <div class="align-self-end">
+                <span id="cantidadVisible" class="small se-text-muted" role="status">
+                    @(Model.Count == 1 ? "1 resultado" : $"{Model.Count} resultados")
+                </span>
+            </div>
         </div>
     }
+
     @if (Model.Count == 0)
     {
-        <div class="eventos-empty text-center py-5 px-3">
-            <h3 class="h5 fw-bold">Todavía no hay próximos eventos</h3>
-            <p class="text-muted mb-0">Vuelve pronto para descubrir nuevas experiencias.</p>
+        <div class="se-empty">
+            <h3 class="h5 fw-bold text-white">Todavía no hay próximos eventos</h3>
+            <p class="mb-0">Vuelve pronto para descubrir nuevas experiencias.</p>
         </div>
     }
     else
@@ -43,31 +107,57 @@
         <div class="row g-4">
             @foreach (var evento in Model)
             {
-                <div class="col-md-6 col-xl-4 evento-item" data-busqueda="@evento.Nombre @evento.Lugar @evento.Descripcion" data-estado="@(evento.Agotado ? "agotado" : "disponible")">
-                    <article class="card eventos-card h-100">
-                        <div class="eventos-banner position-relative">
-                            <img src="@evento.BannerUrl" alt="Banner de @evento.Nombre" loading="lazy" onerror="this.hidden=true" />
-                            <div class="eventos-date"><strong>@evento.FechaEvento.ToString("dd")</strong><small>@evento.FechaEvento.ToString("MMM", cultura)</small></div>
-                            <span class="badge @(evento.Agotado ? "text-bg-danger" : "text-bg-success") position-absolute top-0 end-0 m-3">@(evento.Agotado ? "Agotado" : "Disponible")</span>
+                var fallback = ResolverImagenLocal(evento.Nombre, evento.Descripcion);
+                var src = UsarBannerRemoto(evento.BannerUrl) ? evento.BannerUrl : fallback;
+
+                <div class="col-md-6 col-xl-4 evento-item"
+                     data-busqueda="@evento.Nombre @evento.Lugar @evento.Descripcion"
+                     data-estado="@(evento.Agotado ? "agotado" : "disponible")">
+                    <article class="se-event-card">
+                        <div class="se-event-media">
+                            <img src="@src"
+                                 alt="Banner de @evento.Nombre"
+                                 loading="lazy"
+                                 data-se-fallback="@fallback"
+                                 width="640"
+                                 height="360" />
+                            <div class="se-event-date">
+                                <strong>@evento.FechaEvento.ToString("dd")</strong>
+                                <small>@evento.FechaEvento.ToString("MMM", cultura)</small>
+                            </div>
+                            <span class="se-badge @(evento.Agotado ? "se-badge-sold" : "se-badge-ok")">
+                                @(evento.Agotado ? "Agotado" : "Disponible")
+                            </span>
                         </div>
-                        <div class="card-body d-flex flex-column p-4">
-                            <div class="eventos-kicker text-primary mb-2">@evento.FechaEvento.ToString("dd MMM yyyy · hh:mm tt", cultura)</div>
-                            <h3 class="h5 fw-bold">@evento.Nombre</h3>
-                            <p class="small text-muted mb-2">@evento.Lugar</p>
-                            <p class="text-muted eventos-descripcion">@evento.Descripcion</p>
-                            <div class="mt-auto">
-                                <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
-                                    <span class="fw-bold fs-5">@evento.PrecioEntrada.ToString("C0", cultura)</span>
-                                    <span class="small text-muted">@evento.AsientosDisponibles @(evento.AsientosDisponibles == 1 ? "libre" : "libres")</span>
+                        <div class="se-event-body">
+                            <div class="se-event-meta">
+                                @evento.FechaEvento.ToString("dd MMM yyyy · hh:mm tt", cultura)
+                            </div>
+                            <h3>@evento.Nombre</h3>
+                            <p class="se-event-place">@evento.Lugar</p>
+                            <p class="se-event-desc">@evento.Descripcion</p>
+                            <div class="se-event-footer">
+                                <div class="se-event-price-row">
+                                    <span class="se-event-price">@evento.PrecioEntrada.ToString("C0", cultura)</span>
+                                    <span class="se-event-avail">
+                                        @evento.AsientosDisponibles @(evento.AsientosDisponibles == 1 ? "libre" : "libres")
+                                    </span>
                                 </div>
-                                <a asp-controller="Home" asp-action="Detalle" asp-route-id="@evento.Id" class="btn btn-primary w-100">Ver detalles</a>
+                                <a asp-controller="Home"
+                                   asp-action="Detalle"
+                                   asp-route-id="@evento.Id"
+                                   class="se-btn se-btn-primary w-100">
+                                    Ver detalles
+                                </a>
                             </div>
                         </div>
                     </article>
                 </div>
             }
         </div>
-        <div id="sinResultados" class="eventos-empty text-center p-4 mt-4" hidden>No encontramos eventos con esos filtros.</div>
+        <div id="sinResultados" class="se-empty mt-4" hidden>
+            No encontramos eventos con esos filtros.
+        </div>
     }
 </section>
 

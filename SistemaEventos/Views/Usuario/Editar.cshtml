@@ -2,86 +2,65 @@
 
 @{
     ViewData["Title"] = "Editar usuario";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-admin-usuarios";
 }
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-md-7 col-lg-6">
+<div class="se-admin">
+    <div class="se-admin-header">
+        <div>
+            <span class="se-admin-kicker">PANEL ADMINISTRATIVO</span>
+            <h1>Editar usuario</h1>
+            <p>Actualiza los datos básicos de la cuenta.</p>
+        </div>
+        <a asp-controller="Usuario"
+           asp-action="Detalle"
+           asp-route-id="@ViewBag.UsuarioId"
+           class="se-admin-btn se-admin-btn-ghost">
+            Volver al detalle
+        </a>
+    </div>
 
-            <div class="card shadow border-0 rounded-4">
-                <div class="card-body p-4 p-md-5">
+    <div class="se-admin-form-card">
+        <form asp-controller="Usuario"
+              asp-action="Editar"
+              asp-route-id="@ViewBag.UsuarioId"
+              method="post">
 
-                    <h2 class="fw-bold mb-4">Editar usuario</h2>
+            @Html.AntiForgeryToken()
 
-                    <form asp-controller="Usuario"
-                          asp-action="Editar"
-                          asp-route-id="@ViewBag.UsuarioId"
-                          method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                        @Html.AntiForgeryToken()
+            <div class="se-usuario-grid">
+                <div>
+                    <label asp-for="Nombre" class="form-label">Nombre</label>
+                    <input asp-for="Nombre" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
 
-                        <div asp-validation-summary="ModelOnly"
-                             class="text-danger mb-3"></div>
+                <div>
+                    <label asp-for="Apellido" class="form-label">Apellido</label>
+                    <input asp-for="Apellido" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="Apellido" class="text-danger"></span>
+                </div>
 
-                        <div class="mb-3">
-                            <label asp-for="Nombre"
-                                   class="form-label">
-                                Nombre
-                            </label>
-
-                            <input asp-for="Nombre"
-                                   class="form-control" />
-
-                            <span asp-validation-for="Nombre"
-                                  class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Apellido"
-                                   class="form-label">
-                                Apellido
-                            </label>
-
-                            <input asp-for="Apellido"
-                                   class="form-control" />
-
-                            <span asp-validation-for="Apellido"
-                                  class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-4">
-                            <label asp-for="Correo"
-                                   class="form-label">
-                                Correo electrónico
-                            </label>
-
-                            <input asp-for="Correo"
-                                   class="form-control" />
-
-                            <span asp-validation-for="Correo"
-                                  class="text-danger"></span>
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit"
-                                    class="btn btn-primary">
-                                Guardar cambios
-                            </button>
-
-                            <a asp-controller="Usuario"
-                               asp-action="Detalle"
-                               asp-route-id="@ViewBag.UsuarioId"
-                               class="btn btn-secondary">
-                                Cancelar
-                            </a>
-                        </div>
-
-                    </form>
-
+                <div class="se-field-full">
+                    <label asp-for="Correo" class="form-label">Correo electrónico</label>
+                    <input asp-for="Correo" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Correo" class="text-danger"></span>
                 </div>
             </div>
 
-        </div>
+            <div class="se-admin-actions mt-4">
+                <button type="submit" class="se-admin-btn se-admin-btn-primary">Guardar cambios</button>
+                <a asp-controller="Usuario"
+                   asp-action="Detalle"
+                   asp-route-id="@ViewBag.UsuarioId"
+                   class="se-admin-btn se-admin-btn-ghost">
+                    Cancelar
+                </a>
+            </div>
+        </form>
     </div>
 </div>
 

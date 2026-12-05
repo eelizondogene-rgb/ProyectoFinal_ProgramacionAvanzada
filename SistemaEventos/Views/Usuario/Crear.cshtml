@@ -1,59 +1,68 @@
-
 @model SistemaEventos.Application.DTOs.CrearUsuarioAdminDto
 
 @{
     ViewData["Title"] = "Crear usuario";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-admin-usuarios";
 }
 
-<div class="container mt-4">
-    <h2>Crear usuario</h2>
-    <p>Registre un nuevo usuario en el sistema.</p>
-
-    <form asp-action="Crear" method="post">
-        @Html.AntiForgeryToken()
-
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-        <div class="mb-3">
-            <label asp-for="Nombre" class="form-label"></label>
-            <input asp-for="Nombre" class="form-control" />
-            <span asp-validation-for="Nombre" class="text-danger"></span>
+<div class="se-admin">
+    <div class="se-admin-header">
+        <div>
+            <span class="se-admin-kicker">PANEL ADMINISTRATIVO</span>
+            <h1>Crear usuario</h1>
+            <p>Registra una nueva cuenta en el sistema.</p>
         </div>
+        <a asp-action="Index" class="se-admin-btn se-admin-btn-ghost">Volver al listado</a>
+    </div>
 
-        <div class="mb-3">
-            <label asp-for="Apellido" class="form-label"></label>
-            <input asp-for="Apellido" class="form-control" />
-            <span asp-validation-for="Apellido" class="text-danger"></span>
-        </div>
+    <div class="se-admin-form-card">
+        <form asp-action="Crear" method="post">
+            @Html.AntiForgeryToken()
 
-        <div class="mb-3">
-            <label asp-for="Correo" class="form-label"></label>
-            <input asp-for="Correo" class="form-control" />
-            <span asp-validation-for="Correo" class="text-danger"></span>
-        </div>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-        <div class="mb-3">
-            <label asp-for="Contrasena" class="form-label"></label>
-<input asp-for="Contrasena" type="password" class="form-control" />            <span asp-validation-for="Contrasena" class="text-danger"></span>
-        </div>
+            <div class="se-usuario-grid">
+                <div>
+                    <label asp-for="Nombre" class="form-label">Nombre</label>
+                    <input asp-for="Nombre" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
 
-        <div class="mb-3">
-            <label asp-for="Rol" class="form-label"></label>
-            <select asp-for="Rol" class="form-select">
-                <option value="Cliente">Cliente</option>
-                <option value="Administrador">Administrador</option>
-            </select>
-            <span asp-validation-for="Rol" class="text-danger"></span>
-        </div>
+                <div>
+                    <label asp-for="Apellido" class="form-label">Apellido</label>
+                    <input asp-for="Apellido" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="Apellido" class="text-danger"></span>
+                </div>
 
-        <button type="submit" class="btn btn-primary">
-            Crear usuario
-        </button>
+                <div class="se-field-full">
+                    <label asp-for="Correo" class="form-label">Correo electrónico</label>
+                    <input asp-for="Correo" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Correo" class="text-danger"></span>
+                </div>
 
-        <a asp-action="Index" class="btn btn-secondary">
-            Cancelar
-        </a>
-    </form>
+                <div>
+                    <label asp-for="Contrasena" class="form-label">Contraseña</label>
+                    <input asp-for="Contrasena" type="password" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Contrasena" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Rol" class="form-label">Rol</label>
+                    <select asp-for="Rol" class="form-select">
+                        <option value="Cliente">Cliente</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                    <span asp-validation-for="Rol" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="se-admin-actions mt-4">
+                <button type="submit" class="se-admin-btn se-admin-btn-primary">Crear usuario</button>
+                <a asp-action="Index" class="se-admin-btn se-admin-btn-ghost">Cancelar</a>
+            </div>
+        </form>
+    </div>
 </div>
 
 @section Scripts {

@@ -1,75 +1,116 @@
-﻿
-@model SistemaEventos.Application.DTOs.UsuarioDto
+﻿@model SistemaEventos.Application.DTOs.UsuarioDto
 
 @{
     ViewData["Title"] = "Detalle de usuario";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-admin-usuarios";
+
+    var iniciales = (string.IsNullOrWhiteSpace(Model.Nombre) ? "?" : Model.Nombre.Trim()[0].ToString().ToUpperInvariant())
+        + (string.IsNullOrWhiteSpace(Model.Apellido) ? "" : Model.Apellido.Trim()[0].ToString().ToUpperInvariant());
+    var tono = $"se-avatar-tone-{Math.Abs(Model.Id) % 5}";
 }
 
-<div class="container py-4">
-
-    <h2 class="fw-bold mb-4">Detalle de usuario</h2>
+<div class="se-admin">
+    <div class="se-admin-header">
+        <div>
+            <span class="se-admin-kicker">PANEL ADMINISTRATIVO</span>
+            <h1>Detalle de usuario</h1>
+            <p>Consulta el perfil y gestiona rol, estado o eliminación.</p>
+        </div>
+        <a asp-controller="Usuario" asp-action="Index" class="se-admin-btn se-admin-btn-ghost">
+            Volver al listado
+        </a>
+    </div>
 
     @if (TempData["Mensaje"] != null)
     {
-        <div class="alert alert-success">
-            @TempData["Mensaje"]
-        </div>
+        <div class="se-admin-alert-ok mb-3" role="status">@TempData["Mensaje"]</div>
     }
 
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger">
-            @TempData["Error"]
-        </div>
+        <div class="se-admin-alert-error mb-3" role="alert">@TempData["Error"]</div>
     }
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
+    <div class="se-profile">
+        <section class="se-profile-card" aria-labelledby="sePerfilTitulo">
+            <div class="se-profile-top">
+                <span class="se-avatar se-avatar-lg @tono" aria-hidden="true">@iniciales</span>
+                <div>
+                    <h1 id="sePerfilTitulo">@Model.Nombre @Model.Apellido</h1>
+                    <p class="se-admin-muted mb-2">@Model.Correo</p>
+                    <div class="se-admin-actions">
+                        @if (string.Equals(Model.Rol, "Administrador", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <span class="se-badge-admin se-badge-rol-admin">Administrador</span>
+                        }
+                        else
+                        {
+                            <span class="se-badge-admin se-badge-rol-cliente">Cliente</span>
+                        }
+                        @if (Model.Activo)
+                        {
+                            <span class="se-badge-admin se-badge-activo">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="se-badge-admin se-badge-inactivo">Inactivo</span>
+                        }
+                    </div>
+                </div>
+            </div>
 
-            <p><strong>ID:</strong> @Model.Id</p>
-            <p><strong>Nombre:</strong> @Model.Nombre @Model.Apellido</p>
-            <p><strong>Correo:</strong> @Model.Correo</p>
-            <p><strong>Rol:</strong> @Model.Rol</p>
+            <dl class="se-profile-dl">
+                <div>
+                    <dt>ID</dt>
+                    <dd>@Model.Id</dd>
+                </div>
+                <div>
+                    <dt>Nombre</dt>
+                    <dd>@Model.Nombre @Model.Apellido</dd>
+                </div>
+                <div>
+                    <dt>Correo</dt>
+                    <dd>@Model.Correo</dd>
+                </div>
+                <div>
+                    <dt>Rol</dt>
+                    <dd>@Model.Rol</dd>
+                </div>
+                <div>
+                    <dt>Estado</dt>
+                    <dd>@(Model.Activo ? "Activo" : "Inactivo")</dd>
+                </div>
+                <div>
+                    <dt>Registro</dt>
+                    <dd>@Model.FechaRegistro.ToString("dd/MM/yyyy")</dd>
+                </div>
+            </dl>
+        </section>
 
-            <p>
-                <strong>Estado:</strong>
-                @if (Model.Activo)
-                {
-                    <span class="badge bg-success">Activo</span>
-                }
-                else
-                {
-                    <span class="badge bg-danger">Inactivo</span>
-                }
-            </p>
+        <aside class="se-profile-actions" aria-labelledby="seAdminUsuarioTitulo">
+            <h2 id="seAdminUsuarioTitulo">Administrar usuario</h2>
 
-            <p>
-                <strong>Fecha de registro:</strong>
-                @Model.FechaRegistro.ToString("dd/MM/yyyy")
-            </p>
-
-            <hr />
-
-            <h5 class="fw-bold mb-3">Administrar usuario</h5>
-
-            <div class="d-flex flex-wrap gap-2 mb-4">
-
+            <div class="se-profile-action-block">
+                <p class="se-admin-muted mb-0">Actualiza nombre, apellido y correo.</p>
                 <a asp-controller="Usuario"
                    asp-action="Editar"
                    asp-route-id="@Model.Id"
-                   class="btn btn-primary">
+                   class="se-admin-btn se-admin-btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     Editar información
                 </a>
+            </div>
 
+            <div class="se-profile-action-block">
+                <p class="se-admin-muted mb-0">Asigna el rol del usuario en el sistema.</p>
                 <form asp-controller="Usuario"
                       asp-action="CambiarRol"
                       method="post">
-
                     @Html.AntiForgeryToken()
-
                     <input type="hidden" name="id" value="@Model.Id" />
-
-                    <select name="rol" class="form-select mb-2">
+                    <label class="form-label" for="rolUsuario">Rol</label>
+                    <select name="rol" id="rolUsuario" class="form-select mb-2">
                         @if (Model.Rol == "Administrador")
                         {
                             <option value="Administrador" selected>Administrador</option>
@@ -81,45 +122,34 @@
                             <option value="Administrador">Administrador</option>
                         }
                     </select>
-
-                    <button type="submit"
-                            class="btn btn-warning">
+                    <button type="submit" class="se-admin-btn se-admin-btn-warn">
                         Cambiar rol
                     </button>
                 </form>
+            </div>
 
+            <div class="se-profile-action-block">
+                <p class="se-admin-muted mb-0">Activa o desactiva el acceso de la cuenta. La desactivación es una acción restrictiva.</p>
                 <form asp-controller="Usuario"
                       asp-action="CambiarEstado"
                       method="post">
-
                     @Html.AntiForgeryToken()
-
                     <input type="hidden" name="id" value="@Model.Id" />
-
                     @if (Model.Activo)
                     {
-                        <button type="submit"
-                                class="btn btn-danger">
+                        <button type="submit" class="se-admin-btn se-admin-btn-danger">
                             Desactivar usuario
                         </button>
                     }
                     else
                     {
-                        <button type="submit"
-                                class="btn btn-success">
+                        <button type="submit" class="se-admin-btn se-admin-btn-ok">
                             Activar usuario
                         </button>
                     }
                 </form>
-
             </div>
-
-            <a asp-controller="Usuario"
-               asp-action="Index"
-               class="btn btn-secondary">
-                Volver al listado
-            </a>
-
-        </div>
+        </aside>
     </div>
 </div>
+

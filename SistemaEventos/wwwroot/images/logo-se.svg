@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo SistemaEventos">
+  <defs>
+    <linearGradient id="seGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <!-- Depth silhouette -->
+  <path fill="#312E81" opacity="0.45"
+        d="M14 12.5c0-2.2 1.8-4 4-4h28c2.2 0 4 1.8 4 4v5.2c-2.1.4-3.6 2.2-3.6 4.3s1.5 3.9 3.6 4.3v5.4c-2.1.4-3.6 2.2-3.6 4.3s1.5 3.9 3.6 4.3v5.2c0 2.2-1.8 4-4 4H18c-2.2 0-4-1.8-4-4v-5.2c2.1-.4 3.6-2.2 3.6-4.3S16.1 34.4 14 34V28.6c2.1-.4 3.6-2.2 3.6-4.3S16.1 20.1 14 19.7V12.5z"
+        transform="translate(2.2 2.2)"/>
+  <!-- Ticket body -->
+  <path fill="url(#seGrad)"
+        d="M12 10.5c0-2.2 1.8-4 4-4h28c2.2 0 4 1.8 4 4v5.2c-2.1.4-3.6 2.2-3.6 4.3s1.5 3.9 3.6 4.3v5.4c-2.1.4-3.6 2.2-3.6 4.3s1.5 3.9 3.6 4.3v5.2c0 2.2-1.8 4-4 4H16c-2.2 0-4-1.8-4-4v-5.2c2.1-.4 3.6-2.2 3.6-4.3S14.1 32.4 12 32V26.6c2.1-.4 3.6-2.2 3.6-4.3S14.1 18.1 12 17.7V10.5z"/>
+  <!-- Perforation line -->
+  <path fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.4" stroke-dasharray="2.2 2.6"
+        d="M18 33.5h28"/>
+  <!-- SE letters -->
+  <text x="32" y="29.5"
+        text-anchor="middle"
+        font-family="Segoe UI, Arial Black, Arial, sans-serif"
+        font-size="18"
+        font-weight="800"
+        letter-spacing="-0.5"
+        fill="#FFFFFF"
+        transform="rotate(-8 32 28)">SE</text>
+</svg>

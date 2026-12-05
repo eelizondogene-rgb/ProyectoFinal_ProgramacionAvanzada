@@ -2,93 +2,103 @@
 
 @{
     ViewData["Title"] = "Iniciar sesión";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-auth";
 }
 
-<div class="container py-4 py-lg-5">
-    <div class="row justify-content-center align-items-stretch g-0 eventos-login mx-auto">
-        <div class="col-lg-5 eventos-login-panel d-flex flex-column justify-content-center p-4 p-lg-5">
-            <div class="eventos-login-mark" aria-hidden="true">✦</div>
-            <span class="eventos-kicker">SISTEMA EVENTOS</span>
-            <h1 class="fw-bold display-6 mt-3">Tu entrada a grandes experiencias.</h1>
-            <p class="mb-0">Explora eventos, reserva tus asientos y encuentra todos tus boletos en un solo lugar.</p>
+<div class="se-auth-wrap se-auth-wrap-login">
+<div class="se-auth">
+    <div class="row g-0 align-items-stretch">
+        <div class="col-lg-5 se-auth-panel">
+            <div class="se-auth-panel-media"
+                 style="background-image:url('@Url.Content("~/images/events/concert.webp")');"
+                 aria-hidden="true"></div>
+            <div class="se-auth-panel-overlay" aria-hidden="true"></div>
+            <div class="se-auth-panel-content se-animate-in">
+                <img src="~/images/logo-se.svg"
+                     asp-append-version="true"
+                     alt=""
+                     class="se-auth-logo"
+                     width="76"
+                     height="76" />
+                <span class="se-kicker">SISTEMA EVENTOS</span>
+                <h1 class="fw-bold display-6 mt-3">Tu entrada a grandes experiencias.</h1>
+                <p class="mb-0 se-text-muted">
+                    Explora eventos, reserva tus asientos y encuentra todos tus boletos en un solo lugar.
+                </p>
+            </div>
         </div>
         <div class="col-lg-7">
+            <div class="se-auth-form">
+                <h2 class="text-center mb-2">Bienvenido</h2>
+                <p class="text-center se-text-muted mb-4">
+                    Inicia sesión para disfrutar de tus próximos eventos.
+                </p>
 
-            <div class="card border-0 h-100 eventos-login-form">
-                <div class="card-body p-4 p-md-5">
+                @if (TempData["Mensaje"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["Mensaje"]
+                    </div>
+                }
 
-                    <h2 class="text-center fw-bold mb-2">
-                        Bienvenido
-                    </h2>
+                <form asp-controller="Login"
+                      asp-action="Index"
+                      method="post">
 
-                    <p class="text-center text-muted mb-4">
-                        Inicia sesión para disfrutar de tus próximos eventos.
-                    </p>
+                    @Html.AntiForgeryToken()
 
-                    @if (TempData["Mensaje"] != null)
-                    {
-                        <div class="alert alert-success">
-                            @TempData["Mensaje"]
-                        </div>
-                    }
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
 
-                    <form asp-controller="Login"
-                          asp-action="Index"
-                          method="post">
+                    <div class="mb-3">
+                        <label asp-for="Correo"
+                               class="form-label">
+                            Correo electrónico
+                        </label>
 
-                        @Html.AntiForgeryToken()
+                        <input asp-for="Correo"
+                               class="form-control"
+                               autocomplete="email"
+                               placeholder="correo@ejemplo.com" />
 
-                        <div asp-validation-summary="ModelOnly"
-                             class="text-danger mb-3"></div>
+                        <span asp-validation-for="Correo"
+                              class="text-danger"></span>
+                    </div>
 
-                        <div class="mb-3">
-                            <label asp-for="Correo"
-                                   class="form-label fw-semibold">
-                                Correo electrónico
-                            </label>
+                    <div class="mb-4">
+                        <label asp-for="Contrasena"
+                               class="form-label">
+                            Contraseña
+                        </label>
 
-                            <input asp-for="Correo"
-                                   class="form-control"
-                                   autocomplete="email" placeholder="correo@ejemplo.com" />
+                        <input asp-for="Contrasena"
+                               type="password"
+                               class="form-control"
+                               autocomplete="current-password"
+                               placeholder="Ingresa tu contraseña" />
 
-                            <span asp-validation-for="Correo"
-                                  class="text-danger"></span>
-                        </div>
+                        <span asp-validation-for="Contrasena"
+                              class="text-danger"></span>
+                    </div>
 
-                        <div class="mb-4">
-                            <label asp-for="Contrasena"
-                                   class="form-label fw-semibold">
-                                Contraseña
-                            </label>
+                    <button type="submit"
+                            class="se-btn se-btn-primary w-100">
+                        Iniciar sesión
+                    </button>
+                </form>
 
-                            <input asp-for="Contrasena"
-                                   type="password"
-                                   class="form-control"
-                                   autocomplete="current-password" placeholder="Ingresa tu contraseña" />
-
-                            <span asp-validation-for="Contrasena"
-                                  class="text-danger"></span>
-                        </div>
-
-                        <button type="submit"
-                                class="btn btn-primary w-100 py-2">
-                            Iniciar sesión
-                        </button>
-                    </form>
-
-                    <p class="text-center mt-4 mb-0">
-                        ¿No tienes una cuenta?
-                        <a asp-controller="Login"
-                           asp-action="Registro">
-                            Regístrate aquí
-                        </a>
-                    </p>
-
-                </div>
+                <p class="text-center mt-4 mb-0 se-text-muted">
+                    ¿No tienes una cuenta?
+                    <a asp-controller="Login"
+                       asp-action="Registro">
+                        Regístrate aquí
+                    </a>
+                </p>
             </div>
-
         </div>
     </div>
+</div>
 </div>
 
 @section Scripts {
