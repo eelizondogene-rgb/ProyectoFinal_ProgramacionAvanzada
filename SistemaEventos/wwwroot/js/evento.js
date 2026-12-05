@@ -4,9 +4,7 @@
     const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     const ICON_DELETE = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M9 7l1-2h4l1 2M8 7v12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-    const swalBase = {
-        confirmButtonText: 'Aceptar',
-        cancelButtonText: 'Cancelar',
+    const swalTheme = {
         customClass: {
             popup: 'se-swal-popup',
             title: 'se-swal-title',
@@ -15,6 +13,26 @@
             cancelButton: 'se-swal-cancel'
         },
         buttonsStyling: false
+    };
+
+    const swalAviso = {
+        ...swalTheme,
+        confirmButtonText: 'Aceptar',
+        showCancelButton: false,
+        showDenyButton: false
+    };
+
+    const swalConfirmarEliminar = {
+        ...swalTheme,
+        icon: 'warning',
+        showCancelButton: true,
+        showDenyButton: false,
+        confirmButtonText: 'Eliminar',
+        cancelButtonText: 'Cancelar',
+        customClass: {
+            ...swalTheme.customClass,
+            confirmButton: 'se-swal-deny-danger'
+        }
     };
 
     function escapeHtml(valor) {
@@ -250,7 +268,7 @@
                 success: function (respuesta) {
                     if (respuesta.esCorrecto) {
                         Swal.fire({
-                            ...swalBase,
+                            ...swalAviso,
                             title: 'Listo',
                             text: respuesta.mensaje,
                             icon: 'success'
@@ -259,7 +277,7 @@
                         Evento.tabla.ajax.reload();
                     } else {
                         Swal.fire({
-                            ...swalBase,
+                            ...swalAviso,
                             icon: 'error',
                             title: 'No se pudo completar',
                             text: respuesta.mensaje
@@ -277,17 +295,9 @@
 
         eliminarEvento(id) {
             Swal.fire({
-                ...swalBase,
+                ...swalConfirmarEliminar,
                 title: '¿Eliminar evento?',
-                text: 'Esta acción no se puede deshacer. Si el evento tiene compras asociadas, el servidor rechazará la eliminación.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Sí, eliminar',
-                cancelButtonText: 'Cancelar',
-                customClass: {
-                    ...swalBase.customClass,
-                    confirmButton: 'se-swal-deny-danger'
-                }
+                text: 'Esta acción no se puede deshacer. Si el evento tiene compras asociadas, el servidor rechazará la eliminación.'
             }).then((result) => {
                 if (!result.isConfirmed) {
                     return;
@@ -301,7 +311,7 @@
                     success: function (respuesta) {
                         if (respuesta.esCorrecto) {
                             Swal.fire({
-                                ...swalBase,
+                                ...swalAviso,
                                 title: 'Listo',
                                 text: respuesta.mensaje,
                                 icon: 'success'
@@ -309,7 +319,7 @@
                             Evento.tabla.ajax.reload();
                         } else {
                             Swal.fire({
-                                ...swalBase,
+                                ...swalAviso,
                                 icon: 'error',
                                 title: 'No se pudo eliminar',
                                 text: respuesta.mensaje
@@ -328,7 +338,7 @@
                 .done(function (resultado) {
                     if (resultado == null) {
                         Swal.fire({
-                            ...swalBase,
+                            ...swalAviso,
                             icon: 'error',
                             title: 'No encontrado',
                             text: 'No se encontró el evento seleccionado.'
@@ -364,7 +374,7 @@
             }
 
             Swal.fire({
-                ...swalBase,
+                ...swalAviso,
                 icon: 'error',
                 title: 'Error de validación',
                 text: mensaje

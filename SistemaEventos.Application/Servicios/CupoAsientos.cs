@@ -51,6 +51,37 @@ namespace SistemaEventos.Application.Servicios
             return numero >= 1 && numero <= capacidad && numero <= Maximo;
         }
 
+        /// <summary>
+        /// Capacidad mínima editable según la posición más alta vendida.
+        /// Sin ventas el mínimo es 1.
+        /// </summary>
+        public static int CapacidadMinimaPorVentas(
+            IEnumerable<(int Fila, int Columna)> asientosVendidos)
+        {
+            if (asientosVendidos is null)
+            {
+                return 1;
+            }
+
+            var maxima = 0;
+
+            foreach (var (fila, columna) in asientosVendidos)
+            {
+                if (!EstaEnCuadricula(fila, columna))
+                {
+                    continue;
+                }
+
+                var numero = Numero(fila, columna);
+                if (numero > maxima)
+                {
+                    maxima = numero;
+                }
+            }
+
+            return maxima < 1 ? 1 : maxima;
+        }
+
         public static MotivoRechazoCompra Evaluar(
             int capacidad,
             int boletosVendidos,

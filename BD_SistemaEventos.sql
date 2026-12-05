@@ -197,15 +197,35 @@ COMMIT;
 GO
 
 BEGIN TRANSACTION;
-IF NOT EXISTS (SELECT * FROM [__EFMigrationsHistory] WHERE [MigrationId] = N'20261103020000_CompletarDatosEvento')
+-- Alineado con SistemaEventos.Infrastructure/Migrations/20261130154511_CompletarDatosEvento.cs
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261130154511_CompletarDatosEvento'
+)
 BEGIN
     ALTER TABLE [Eventos] ADD [BannerUrl] nvarchar(500) NOT NULL CONSTRAINT [DF_Eventos_BannerUrl] DEFAULT N'';
-    UPDATE [Eventos] SET [FechaEvento] = DATEADD(day, 1, GETDATE()) WHERE [FechaEvento] IS NULL;
-    UPDATE [Eventos] SET [FechaCreacion] = GETDATE() WHERE [FechaCreacion] IS NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261130154511_CompletarDatosEvento'
+)
+BEGIN
+    -- Rellena nulos previos (migración 2) con el default de EF (DateTime.MinValue / 0001-01-01)
+    UPDATE [Eventos] SET [FechaEvento] = '0001-01-01T00:00:00.0000000' WHERE [FechaEvento] IS NULL;
+    UPDATE [Eventos] SET [FechaCreacion] = '0001-01-01T00:00:00.0000000' WHERE [FechaCreacion] IS NULL;
     ALTER TABLE [Eventos] ALTER COLUMN [FechaEvento] datetime2 NOT NULL;
     ALTER TABLE [Eventos] ALTER COLUMN [FechaCreacion] datetime2 NOT NULL;
 END;
-IF NOT EXISTS (SELECT * FROM [__EFMigrationsHistory] WHERE [MigrationId] = N'20261103020000_CompletarDatosEvento')
-    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion]) VALUES (N'20261103020000_CompletarDatosEvento', N'10.0.14');
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261130154511_CompletarDatosEvento'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261130154511_CompletarDatosEvento', N'10.0.14');
+END;
+
 COMMIT;
 GO

@@ -55,6 +55,7 @@ namespace SistemaEventos.Controllers
         /// <param name="cancellationToken">Token que se cancela si el cliente aborta la petición.</param>
         /// <returns>Objeto Respuesta con el resultado de la operación.</returns>
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CrearEvento(EventoDto evento, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)
@@ -73,6 +74,7 @@ namespace SistemaEventos.Controllers
         /// <param name="cancellationToken">Token que se cancela si el cliente aborta la petición.</param>
         /// <returns>Objeto Respuesta con el resultado de la operación.</returns>
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ActualizarEvento(EventoDto evento, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)

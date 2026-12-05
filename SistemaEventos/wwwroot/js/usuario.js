@@ -1,7 +1,5 @@
 (() => {
-    const swalBase = {
-        confirmButtonText: 'Aceptar',
-        cancelButtonText: 'Cancelar',
+    const swalTheme = {
         customClass: {
             popup: 'se-swal-popup',
             title: 'se-swal-title',
@@ -10,6 +8,19 @@
             cancelButton: 'se-swal-cancel'
         },
         buttonsStyling: false
+    };
+
+    const swalConfirmarEliminar = {
+        ...swalTheme,
+        icon: 'warning',
+        showCancelButton: true,
+        showDenyButton: false,
+        confirmButtonText: 'Eliminar',
+        cancelButtonText: 'Cancelar',
+        customClass: {
+            ...swalTheme.customClass,
+            confirmButton: 'se-swal-deny-danger'
+        }
     };
 
     function registrarEliminacion() {
@@ -22,17 +33,9 @@
                 event.preventDefault();
 
                 Swal.fire({
-                    ...swalBase,
+                    ...swalConfirmarEliminar,
                     title: '¿Eliminar usuario?',
-                    text: 'Esta acción no se puede deshacer. Si el usuario tiene compras asociadas o es el último administrador, el servidor rechazará la eliminación.',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sí, eliminar',
-                    cancelButtonText: 'Cancelar',
-                    customClass: {
-                        ...swalBase.customClass,
-                        confirmButton: 'se-swal-deny-danger'
-                    }
+                    text: 'Esta acción no se puede deshacer. Si el usuario tiene compras asociadas o es el último administrador, el servidor rechazará la eliminación.'
                 }).then((result) => {
                     if (!result.isConfirmed) {
                         return;

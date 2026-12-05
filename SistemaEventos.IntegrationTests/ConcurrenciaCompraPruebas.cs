@@ -10,6 +10,7 @@ using SistemaEventos.Infrastructure.Repositorios;
 
 namespace SistemaEventos.IntegrationTests
 {
+    [Collection(SqlServerIntegracion.Nombre)]
     public class ConcurrenciaCompraPruebas
     {
         private static readonly TimeSpan EsperaMaximaDelBloqueo = TimeSpan.FromSeconds(10);
