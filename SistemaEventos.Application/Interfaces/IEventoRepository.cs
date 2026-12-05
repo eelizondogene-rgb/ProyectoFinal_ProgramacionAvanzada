@@ -1,4 +1,4 @@
-﻿
+﻿using SistemaEventos.Application.DTOs;
 using SistemaEventos.Domain.Entidades;
 
 namespace SistemaEventos.Application.Interfaces
@@ -16,7 +16,7 @@ namespace SistemaEventos.Application.Interfaces
             Evento evento,
             CancellationToken cancellationToken = default);
 
-        Task<bool> UpdateEventoAsync(
+        Task<ResultadoActualizacionEvento> UpdateEventoAsync(
             Evento evento,
             CancellationToken cancellationToken = default);
 

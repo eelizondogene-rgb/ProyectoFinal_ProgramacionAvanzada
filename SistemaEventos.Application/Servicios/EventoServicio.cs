@@ -67,16 +67,25 @@ namespace SistemaEventos.Application.Servicios
                 return Error(error);
             }
 
-            if (!await _eventoRepository.UpdateEventoAsync(eventoEntity, cancellationToken))
-            {
-                respuesta.EsCorrecto = false;
-                respuesta.Mensaje = "No se pudo actualizar el evento.";
-                respuesta.Codigo = 500;
-                return respuesta;
-            }
+            var resultado = await _eventoRepository.UpdateEventoAsync(eventoEntity, cancellationToken);
 
-            respuesta.Dato = _mapper.Map<EventoDto>(eventoEntity);
-            return respuesta;
+            switch (resultado.Estado)
+            {
+                case EstadoActualizacionEvento.Actualizado:
+                    respuesta.Dato = _mapper.Map<EventoDto>(resultado.Evento ?? eventoEntity);
+                    return respuesta;
+
+                case EstadoActualizacionEvento.NoEncontrado:
+                    return Error("El evento no existe.", 404);
+
+                case EstadoActualizacionEvento.CapacidadIncompatibleConVentas:
+                    return Error(
+                        $"La capacidad no puede ser menor que {resultado.CapacidadMinimaRequerida} porque hay asientos vendidos hasta esa posición.",
+                        409);
+
+                default:
+                    return Error("No se pudo actualizar el evento.", 500);
+            }
         }
 
         public async Task<Respuesta<EventoDto>> EliminarEventoAsync(int id, CancellationToken cancellationToken = default)

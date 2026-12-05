@@ -52,7 +52,7 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
-// Crear administrador inicial si no existe
+// Crear administrador inicial solo si AdminSeed está configurado y el correo no existe
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider
@@ -61,10 +61,15 @@ using (var scope = app.Services.CreateScope())
     var passwordHasher = scope.ServiceProvider
         .GetRequiredService<IPasswordHasher<Usuario>>();
 
+    var logger = scope.ServiceProvider
+        .GetRequiredService<ILoggerFactory>()
+        .CreateLogger("CrearAdministrador");
+
     await SistemaEventos.CrearAdministrador.EjecutarAsync(
         context,
-        passwordHasher
-    );
+        passwordHasher,
+        app.Configuration,
+        logger);
 }
 
 // Manejo de errores

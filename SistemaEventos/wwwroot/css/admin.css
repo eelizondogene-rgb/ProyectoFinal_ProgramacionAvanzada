@@ -800,7 +800,6 @@
 .se-swal-confirm,
 .se-swal-cancel,
 .se-swal-deny-danger {
-  display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   min-height: 40px !important;
@@ -811,6 +810,12 @@
   line-height: 1.2 !important;
   margin: 0 !important;
   box-shadow: none !important;
+}
+
+/* No forzar display en cancel: SweetAlert oculta el botón con display:none cuando no aplica */
+.se-swal-confirm,
+.se-swal-deny-danger {
+  display: inline-flex !important;
 }
 
 .se-swal-confirm {
@@ -880,8 +885,11 @@
   }
 
   .se-swal-confirm,
-  .se-swal-cancel,
   .se-swal-deny-danger {
+    flex: 1 1 auto;
+  }
+
+  .swal2-actions button.swal2-cancel.se-swal-cancel {
     flex: 1 1 auto;
   }
 }
