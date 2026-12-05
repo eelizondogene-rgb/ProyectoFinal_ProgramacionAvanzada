@@ -1,17 +1,24 @@
 ﻿@{
     ViewData["Title"] = "Acceso denegado";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-auth";
 }
 
-<div class="container text-center py-5">
-    <h1 class="display-4 text-danger">Acceso denegado</h1>
-
-    <p class="lead mt-3">
+<div class="se-denied se-animate-in">
+    <img src="~/images/logo-se.svg"
+         asp-append-version="true"
+         alt=""
+         width="56"
+         height="56"
+         class="mb-3" />
+    <span class="se-kicker">ACCESO RESTRINGIDO</span>
+    <h1 class="display-6 fw-bold mt-3 mb-3" style="color:#fca5a5;">Acceso denegado</h1>
+    <p class="lead se-text-muted">
         No tienes permisos para acceder a esta sección.
     </p>
-
     <a asp-controller="Home"
        asp-action="Index"
-       class="btn btn-primary mt-3">
+       class="se-btn se-btn-primary mt-3">
         Volver al inicio
     </a>
 </div>
