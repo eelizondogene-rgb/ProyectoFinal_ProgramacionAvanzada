@@ -2,121 +2,134 @@
 
 @{
     ViewData["Title"] = "Crear cuenta";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-auth";
 }
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-7 col-lg-6">
-
-            <div class="card shadow border-0 rounded-4">
-                <div class="card-body p-4 p-md-5">
-
-                    <h2 class="text-center fw-bold mb-2">
-                        Crear cuenta
-                    </h2>
-
-                    <p class="text-center text-muted mb-4">
-                        Regístrate para disfrutar de nuestros eventos
-                    </p>
-
-                    <form asp-controller="Login"
-                          asp-action="Registro"
-                          method="post">
-
-                        @Html.AntiForgeryToken()
-
-                        <div asp-validation-summary="ModelOnly"
-                             class="text-danger mb-3"></div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="Nombre"
-                                       class="form-label">
-                                    Nombre
-                                </label>
-
-                                <input asp-for="Nombre"
-                                       class="form-control" />
-
-                                <span asp-validation-for="Nombre"
-                                      class="text-danger"></span>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="Apellido"
-                                       class="form-label">
-                                    Apellido
-                                </label>
-
-                                <input asp-for="Apellido"
-                                       class="form-control" />
-
-                                <span asp-validation-for="Apellido"
-                                      class="text-danger"></span>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Correo"
-                                   class="form-label">
-                                Correo electrónico
-                            </label>
-
-                            <input asp-for="Correo"
-                                   class="form-control" />
-
-                            <span asp-validation-for="Correo"
-                                  class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Contrasena"
-                                   class="form-label">
-                                Contraseña
-                            </label>
-
-                            <input asp-for="Contrasena"
-                                   type="password"
-                                   class="form-control" />
-
-                            <span asp-validation-for="Contrasena"
-                                  class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-4">
-                            <label asp-for="ConfirmarContrasena"
-                                   class="form-label">
-                                Confirmar contraseña
-                            </label>
-
-                            <input asp-for="ConfirmarContrasena"
-                                   type="password"
-                                   class="form-control" />
-
-                            <span asp-validation-for="ConfirmarContrasena"
-                                  class="text-danger"></span>
-                        </div>
-
-                        <button type="submit"
-                                class="btn btn-success w-100 py-2">
-                            Crear cuenta
-                        </button>
-
-                    </form>
-
-                    <p class="text-center mt-4 mb-0">
-                        ¿Ya tienes una cuenta?
-                        <a asp-controller="Login"
-                           asp-action="Index">
-                            Inicia sesión
-                        </a>
-                    </p>
-
-                </div>
+<div class="se-auth-wrap">
+<div class="se-auth">
+    <div class="row g-0 align-items-stretch">
+        <div class="col-lg-5 se-auth-panel">
+            <div class="se-auth-panel-media"
+                 style="background-image:url('@Url.Content("~/images/events/festival.webp")');"
+                 aria-hidden="true"></div>
+            <div class="se-auth-panel-overlay" aria-hidden="true"></div>
+            <div class="se-auth-panel-content se-animate-in">
+                <img src="~/images/logo-se.svg"
+                     asp-append-version="true"
+                     alt=""
+                     class="se-auth-logo"
+                     width="76"
+                     height="76" />
+                <span class="se-kicker">ÚNETE A LA EXPERIENCIA</span>
+                <h1 class="fw-bold display-6 mt-3">Crea tu cuenta y no te pierdas nada.</h1>
+                <p class="mb-0 se-text-muted">
+                    Regístrate para explorar eventos, comprar entradas y guardar tus boletos.
+                </p>
             </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="se-auth-form">
+                <h2 class="text-center mb-2">Crear cuenta</h2>
+                <p class="text-center se-text-muted mb-4">
+                    Regístrate para disfrutar de nuestros eventos
+                </p>
 
+                <form asp-controller="Login"
+                      asp-action="Registro"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Nombre"
+                                   class="form-label">
+                                Nombre
+                            </label>
+
+                            <input asp-for="Nombre"
+                                   class="form-control" />
+
+                            <span asp-validation-for="Nombre"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Apellido"
+                                   class="form-label">
+                                Apellido
+                            </label>
+
+                            <input asp-for="Apellido"
+                                   class="form-control" />
+
+                            <span asp-validation-for="Apellido"
+                                  class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Correo"
+                               class="form-label">
+                            Correo electrónico
+                        </label>
+
+                        <input asp-for="Correo"
+                               class="form-control" />
+
+                        <span asp-validation-for="Correo"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Contrasena"
+                               class="form-label">
+                            Contraseña
+                        </label>
+
+                        <input asp-for="Contrasena"
+                               type="password"
+                               class="form-control" />
+
+                        <span asp-validation-for="Contrasena"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ConfirmarContrasena"
+                               class="form-label">
+                            Confirmar contraseña
+                        </label>
+
+                        <input asp-for="ConfirmarContrasena"
+                               type="password"
+                               class="form-control" />
+
+                        <span asp-validation-for="ConfirmarContrasena"
+                              class="text-danger"></span>
+                    </div>
+
+                    <button type="submit"
+                            class="se-btn se-btn-primary w-100">
+                        Crear cuenta
+                    </button>
+                </form>
+
+                <p class="text-center mt-4 mb-0 se-text-muted">
+                    ¿Ya tienes una cuenta?
+                    <a asp-controller="Login"
+                       asp-action="Index">
+                        Inicia sesión
+                    </a>
+                </p>
+            </div>
         </div>
     </div>
+</div>
 </div>
 
 @section Scripts {

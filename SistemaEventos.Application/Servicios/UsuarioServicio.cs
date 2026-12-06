@@ -63,6 +63,48 @@ namespace SistemaEventos.Application.Servicios
             return MapearDto(usuario);
         }
 
+        public async Task<UsuarioDto?> CrearPorAdministradorAsync(
+            CrearUsuarioAdminDto datos)
+        {
+            if (datos == null ||
+                string.IsNullOrWhiteSpace(datos.Nombre) ||
+                string.IsNullOrWhiteSpace(datos.Apellido) ||
+                string.IsNullOrWhiteSpace(datos.Correo) ||
+                string.IsNullOrWhiteSpace(datos.Contrasena) ||
+                datos.Contrasena.Length < 8)
+            {
+                return null;
+            }
+
+            if (datos.Rol != "Administrador" && datos.Rol != "Cliente")
+                return null;
+
+            var correo = datos.Correo.Trim().ToLowerInvariant();
+
+            var existente = await _repository.ObtenerPorCorreoAsync(correo);
+
+            if (existente != null)
+                return null;
+
+            var usuario = new Usuario
+            {
+                Nombre = datos.Nombre.Trim(),
+                Apellido = datos.Apellido.Trim(),
+                Correo = correo,
+                Rol = datos.Rol,
+                Activo = true,
+                FechaRegistro = DateTime.UtcNow
+            };
+
+            usuario.PasswordHash = _passwordHasher.HashPassword(
+                usuario,
+                datos.Contrasena);
+
+            await _repository.AgregarAsync(usuario);
+
+            return MapearDto(usuario);
+        }
+
         public async Task<UsuarioDto?> ValidarCredencialesAsync(
             LoginDto login)
         {
@@ -116,7 +158,6 @@ namespace SistemaEventos.Application.Servicios
             return true;
         }
 
-
         public async Task<bool> CambiarRolAsync(int id, string rol)
         {
             if (rol != "Administrador" && rol != "Cliente")
@@ -131,7 +172,8 @@ namespace SistemaEventos.Application.Servicios
                 usuario.Activo &&
                 rol == "Cliente")
             {
-                var administradoresActivos = (await _repository.ObtenerTodosAsync())
+                var administradoresActivos =
+                    (await _repository.ObtenerTodosAsync())
                     .Count(u => u.Rol == "Administrador" && u.Activo);
 
                 if (administradoresActivos <= 1)
@@ -145,33 +187,58 @@ namespace SistemaEventos.Application.Servicios
             return true;
         }
 
-
-
-        public async Task<bool> CambiarEstadoAsync(int id, bool activo)
+        public async Task<bool> CambiarEstadoAsync(int id)
         {
             var usuario = await _repository.ObtenerPorIdAsync(id);
 
             if (usuario == null)
                 return false;
 
+            var nuevoEstado = !usuario.Activo;
+
             if (usuario.Rol == "Administrador" &&
                 usuario.Activo &&
-                !activo)
+                !nuevoEstado)
             {
-                var administradoresActivos = (await _repository.ObtenerTodosAsync())
+                var administradoresActivos =
+                    (await _repository.ObtenerTodosAsync())
                     .Count(u => u.Rol == "Administrador" && u.Activo);
 
                 if (administradoresActivos <= 1)
                     return false;
             }
 
-            usuario.Activo = activo;
+            usuario.Activo = nuevoEstado;
 
             await _repository.ActualizarAsync(usuario);
 
             return true;
         }
 
+        public async Task<bool> EliminarAsync(int id)
+        {
+            var usuario = await _repository.ObtenerPorIdAsync(id);
+
+            if (usuario == null)
+                return false;
+
+            if (usuario.Rol == "Administrador")
+            {
+                var administradoresActivos =
+                    (await _repository.ObtenerTodosAsync())
+                    .Count(u => u.Rol == "Administrador" && u.Activo);
+
+                if (usuario.Activo && administradoresActivos <= 1)
+                    return false;
+            }
+
+            if (await _repository.TieneComprasAsync(id))
+                return false;
+
+            await _repository.EliminarAsync(usuario);
+
+            return true;
+        }
 
         private static UsuarioDto MapearDto(Usuario usuario)
         {

@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>sistemaeventos-admin-seed-sc701</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

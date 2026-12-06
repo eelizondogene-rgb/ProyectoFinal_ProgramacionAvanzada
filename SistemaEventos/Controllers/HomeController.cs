@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using SistemaEventos.Application.Interfaces;
 using SistemaEventos.Models;
 using System.Diagnostics;
 
@@ -6,9 +8,26 @@ namespace SistemaEventos.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ICatalogoServicio _catalogo;
+
+        public HomeController(ICatalogoServicio catalogo)
         {
-            return View();
+            _catalogo = catalogo;
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
+        {
+            return View(await _catalogo.ObtenerProximosAsync(cancellationToken));
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> Detalle(int id, CancellationToken cancellationToken)
+        {
+            var evento = await _catalogo.ObtenerDetalleAsync(id, cancellationToken);
+            return evento is null ? NotFound() : View(evento);
         }
 
         public IActionResult Privacy()

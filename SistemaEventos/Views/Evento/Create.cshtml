@@ -1,78 +1,66 @@
 ﻿@model SistemaEventos.Application.DTOs.EventoDto
 
-<div class="modal fade" id="modalCrearEvento" tabindex="-1" aria-labelledby="modalCrearEventoLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered vehicle-modal-dialog">
-        <div class="modal-content vehicle-modal">
+<div class="modal fade se-modal" id="modalCrearEvento" tabindex="-1" aria-labelledby="modalCrearEventoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
             <form id="formCrearEvento" asp-controller="Evento" asp-action="CrearEvento" method="post">
                 @Html.AntiForgeryToken()
-                <div class="modal-header vehicle-modal-header">
-                    <div class="vehicle-modal-heading">
-                        <span class="vehicle-modal-icon"><i class="bi bi-calendar-plus"></i></span>
-                        <div>
-                            <span class="vehicle-modal-eyebrow">NUEVO REGISTRO</span>
-                            <h5 class="modal-title" id="modalCrearEventoLabel">Registrar evento</h5>
-                            <p class="vehicle-modal-subtitle">Ingresa los datos del evento. La fecha debe ser futura.</p>
-                        </div>
+                <div class="modal-header">
+                    <div>
+                        <span class="se-modal-eyebrow">NUEVO EVENTO</span>
+                        <h5 class="modal-title" id="modalCrearEventoLabel">Registrar evento</h5>
+                        <p class="se-modal-subtitle">Completa los datos. La fecha debe ser futura.</p>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body vehicle-modal-body">
-                    <div class="vehicle-field mb-3">
-                        <label asp-for="FechaEvento" class="form-label">Fecha del evento</label>
-                        <input asp-for="FechaEvento" type="datetime-local" class="form-control" required />
-                        <span asp-validation-for="FechaEvento" class="text-danger"></span>
-                    </div>
-                    <div class="vehicle-field mb-3">
-                        <label asp-for="Nombre" class="form-label">Nombre</label>
-                        <div class="vehicle-control">
-                            <i class="bi bi-card-text" aria-hidden="true"></i>
+                <div class="modal-body">
+                    <div class="se-evento-grid">
+                        <div class="se-field-full">
+                            <label asp-for="Nombre" class="form-label">Nombre</label>
                             <input asp-for="Nombre" class="form-control" placeholder="Ej. Concierto de rock" maxlength="100" autocomplete="off" required />
+                            <span asp-validation-for="Nombre" class="text-danger"></span>
                         </div>
-                        <span asp-validation-for="Nombre" class="text-danger"></span>
-                    </div>
-                    <div class="vehicle-field mb-3">
-                        <label asp-for="BannerUrl" class="form-label">Banner o imagen (URL)</label>
-                        <input asp-for="BannerUrl" class="form-control" maxlength="500" required />
-                        <span asp-validation-for="BannerUrl" class="text-danger"></span>
-                    </div>
-                    <div class="vehicle-field mb-3">
-                        <label asp-for="Descripcion" class="form-label">Descripción</label>
-                        <div class="vehicle-control">
-                            <i class="bi bi-person-vcard" aria-hidden="true"></i>
-                            <input asp-for="Descripcion" class="form-control" placeholder="Ej. Presentación en vivo" autocomplete="off" required />
+                        <div>
+                            <label asp-for="FechaEvento" class="form-label">Fecha del evento</label>
+                            <input asp-for="FechaEvento" type="datetime-local" class="form-control" required />
+                            <span asp-validation-for="FechaEvento" class="text-danger"></span>
                         </div>
-                        <span asp-validation-for="Descripcion" class="text-danger"></span>
-                    </div>
-                    <div class="vehicle-field mb-3">
-                        <label asp-for="Lugar" class="form-label">Lugar</label>
-                        <div class="vehicle-control">
-                            <i class="bi bi-person-vcard" aria-hidden="true"></i>
+                        <div>
+                            <label asp-for="Lugar" class="form-label">Lugar</label>
                             <input asp-for="Lugar" class="form-control" placeholder="Ej. Estadio Nacional" autocomplete="off" required />
+                            <span asp-validation-for="Lugar" class="text-danger"></span>
                         </div>
-                        <span asp-validation-for="Lugar" class="text-danger"></span>
-                    </div>
-                    <div class="vehicle-field mb-3">
-                        <label asp-for="Capacidad" class="form-label">Capacidad (1 a 100)</label>
-                        <div class="vehicle-control">
-                            <i class="bi bi-person-vcard" aria-hidden="true"></i>
+                        <div class="se-field-full">
+                            <label asp-for="Descripcion" class="form-label">Descripción</label>
+                            <input asp-for="Descripcion" class="form-control" placeholder="Ej. Presentación en vivo" autocomplete="off" required />
+                            <span asp-validation-for="Descripcion" class="text-danger"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Capacidad" class="form-label">Capacidad (1 a 100)</label>
                             <input asp-for="Capacidad" type="number" min="1" max="100" step="1" class="form-control" placeholder="Ej. 100" value="" required />
+                            <span asp-validation-for="Capacidad" class="text-danger"></span>
                         </div>
-                        <span asp-validation-for="Capacidad" class="text-danger"></span>
-                    </div>
-                    <div class="vehicle-field mb-3">
-                        <label asp-for="PrecioEntrada" class="form-label">Precio de la entrada (₡)</label>
-                        <div class="vehicle-control">
-                            <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                        <div>
+                            <label asp-for="PrecioEntrada" class="form-label">Precio de la entrada (₡)</label>
                             <input asp-for="PrecioEntrada" type="number" min="0" step="1" class="form-control" placeholder="Ej. 15000" value="" required />
+                            <span asp-validation-for="PrecioEntrada" class="text-danger"></span>
                         </div>
-                        <span asp-validation-for="PrecioEntrada" class="text-danger"></span>
+                        <div class="se-field-full">
+                            <label asp-for="BannerUrl" class="form-label">Banner o imagen (URL)</label>
+                            <input asp-for="BannerUrl" class="form-control se-banner-input" maxlength="500" required data-preview="previewCrearBanner" />
+                            <span asp-validation-for="BannerUrl" class="text-danger"></span>
+                            <div class="se-banner-preview" aria-hidden="true">
+                                <img id="previewCrearBanner"
+                                     src="~/images/events/default-event.webp"
+                                     asp-append-version="true"
+                                     alt="Vista previa del banner" />
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="modal-footer vehicle-modal-footer">
-                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-modal-primary" id="btnCrearEvento">
-                        <i class="bi bi-check2"></i> Guardar evento
-                    </button>
+                <div class="modal-footer">
+                    <button type="button" class="se-admin-btn se-admin-btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="se-admin-btn se-admin-btn-primary" id="btnCrearEvento">Guardar evento</button>
                 </div>
             </form>
         </div>

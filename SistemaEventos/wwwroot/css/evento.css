@@ -1,1 +1,17 @@
-.table-card{background:#fff;border-radius:.75rem;box-shadow:0 .25rem 1rem rgba(0,0,0,.08);padding:1.25rem}.page-header-content{align-items:center;display:flex;justify-content:space-between;margin-bottom:1.5rem}.page-subtitle{color:#6c757d}.vehicle-modal-body{max-height:70vh;overflow-y:auto}
+/* Bloque 3 — Estilos específicos de administración de eventos */
+
+.se-evento-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem 1rem;
+}
+
+.se-evento-grid .se-field-full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 767px) {
+  .se-evento-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,8 +1,166 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model List<SistemaEventos.Application.DTOs.EventoPublicoDto>
+@{
+    ViewData["Title"] = "Inicio";
+    ViewData["MainBleed"] = true;
+    ViewData["BodyClass"] = "se-page-home";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+
+    string ResolverImagenLocal(string nombre, string descripcion)
+    {
+        var texto = $"{nombre} {descripcion}".ToLowerInvariant();
+        if (texto.Contains("festival") || texto.Contains("feria"))
+            return Url.Content("~/images/events/festival.webp");
+        if (texto.Contains("teatro") || texto.Contains("obra") || texto.Contains("comedia") || texto.Contains("drama"))
+            return Url.Content("~/images/events/theater.webp");
+        if (texto.Contains("futbol") || texto.Contains("fútbol") || texto.Contains("deporte") ||
+            texto.Contains("partido") || texto.Contains("estadio") || texto.Contains("sport"))
+            return Url.Content("~/images/events/sports.webp");
+        if (texto.Contains("concierto") || texto.Contains("musica") || texto.Contains("música") ||
+            texto.Contains("banda") || texto.Contains("live") || texto.Contains("show"))
+            return Url.Content("~/images/events/concert.webp");
+        return Url.Content("~/images/events/default-event.webp");
+    }
+
+    bool UsarBannerRemoto(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return false;
+        if (url.Contains("placehold.co", StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (url.Contains("placeholder", StringComparison.OrdinalIgnoreCase))
+            return false;
+        return true;
+    }
+
+    string TextoEventos(int cantidad) =>
+        cantidad == 1 ? "1 evento" : $"{cantidad} eventos";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="se-home-hero" aria-label="Presentación">
+    <div class="se-home-hero-media" aria-hidden="true">
+        <img src="~/images/events/hero-concert.webp"
+             asp-append-version="true"
+             alt=""
+             width="1920"
+             height="1080" />
+    </div>
+    <div class="se-home-hero-overlay" aria-hidden="true"></div>
+    <div class="se-home-hero-glow" aria-hidden="true"></div>
+    <div class="se-home-hero-content se-animate-in">
+        <span class="se-kicker">TU PRÓXIMA EXPERIENCIA</span>
+        <h1>Vive momentos inolvidables.</h1>
+        <p class="se-animate-in-delay">
+            Descubre los mejores eventos de Costa Rica y reserva tu próximo asiento.
+        </p>
+        <a href="#proximos-eventos" class="se-btn se-btn-primary se-btn-lg">
+            Explorar eventos
+        </a>
+    </div>
+</section>
+
+<section id="proximos-eventos" class="se-catalog">
+    <div class="se-catalog-header">
+        <div>
+            <span class="se-kicker">AGENDA</span>
+            <h2>Próximos eventos</h2>
+            <p class="se-text-muted mb-0">Encuentra tu próxima experiencia.</p>
+        </div>
+        <span class="se-catalog-count">@TextoEventos(Model.Count)</span>
+    </div>
+
+    @if (Model.Count > 0)
+    {
+        <div class="se-filtros" role="search">
+            <div>
+                <label for="buscarEvento" class="form-label">Buscar evento o lugar</label>
+                <input id="buscarEvento"
+                       type="search"
+                       class="form-control"
+                       placeholder="Ej. concierto, San José"
+                       autocomplete="off" />
+            </div>
+            <div>
+                <label for="filtroEvento" class="form-label">Disponibilidad</label>
+                <select id="filtroEvento" class="form-select">
+                    <option value="todos">Todos los eventos</option>
+                    <option value="disponible">Disponibles</option>
+                    <option value="agotado">Agotados</option>
+                </select>
+            </div>
+            <div class="align-self-end">
+                <span id="cantidadVisible" class="small se-text-muted" role="status">
+                    @(Model.Count == 1 ? "1 resultado" : $"{Model.Count} resultados")
+                </span>
+            </div>
+        </div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="se-empty">
+            <h3 class="h5 fw-bold text-white">Todavía no hay próximos eventos</h3>
+            <p class="mb-0">Vuelve pronto para descubrir nuevas experiencias.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var evento in Model)
+            {
+                var fallback = ResolverImagenLocal(evento.Nombre, evento.Descripcion);
+                var src = UsarBannerRemoto(evento.BannerUrl) ? evento.BannerUrl : fallback;
+
+                <div class="col-md-6 col-xl-4 evento-item"
+                     data-busqueda="@evento.Nombre @evento.Lugar @evento.Descripcion"
+                     data-estado="@(evento.Agotado ? "agotado" : "disponible")">
+                    <article class="se-event-card">
+                        <div class="se-event-media">
+                            <img src="@src"
+                                 alt="Banner de @evento.Nombre"
+                                 loading="lazy"
+                                 data-se-fallback="@fallback"
+                                 width="640"
+                                 height="360" />
+                            <div class="se-event-date">
+                                <strong>@evento.FechaEvento.ToString("dd")</strong>
+                                <small>@evento.FechaEvento.ToString("MMM", cultura)</small>
+                            </div>
+                            <span class="se-badge @(evento.Agotado ? "se-badge-sold" : "se-badge-ok")">
+                                @(evento.Agotado ? "Agotado" : "Disponible")
+                            </span>
+                        </div>
+                        <div class="se-event-body">
+                            <div class="se-event-meta">
+                                @evento.FechaEvento.ToString("dd MMM yyyy · hh:mm tt", cultura)
+                            </div>
+                            <h3>@evento.Nombre</h3>
+                            <p class="se-event-place">@evento.Lugar</p>
+                            <p class="se-event-desc">@evento.Descripcion</p>
+                            <div class="se-event-footer">
+                                <div class="se-event-price-row">
+                                    <span class="se-event-price">@evento.PrecioEntrada.ToString("C0", cultura)</span>
+                                    <span class="se-event-avail">
+                                        @evento.AsientosDisponibles @(evento.AsientosDisponibles == 1 ? "libre" : "libres")
+                                    </span>
+                                </div>
+                                <a asp-controller="Home"
+                                   asp-action="Detalle"
+                                   asp-route-id="@evento.Id"
+                                   class="se-btn se-btn-primary w-100">
+                                    Ver detalles
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        <div id="sinResultados" class="se-empty mt-4" hidden>
+            No encontramos eventos con esos filtros.
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/catalogo.js" asp-append-version="true"></script>
+}

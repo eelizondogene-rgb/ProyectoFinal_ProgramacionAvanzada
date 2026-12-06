@@ -5,10 +5,6 @@ namespace SistemaEventos.Application.Servicios
 {
     public class SeleccionAsientosServicio : ISeleccionAsientosServicio
     {
-        private const int Filas = 10;
-        private const int Columnas = 10;
-        private const int MaximoAsientos = Filas * Columnas;
-
         private readonly IEventoServicio _eventoServicio;
         private readonly ICompraRepository _compraRepository;
 
@@ -80,6 +76,7 @@ namespace SistemaEventos.Application.Servicios
                 EventoId = evento.Id,
                 Nombre = evento.Nombre,
                 PrecioEntrada = evento.PrecioEntrada,
+                Capacidad = evento.Capacidad,
                 Cantidad = coordenadas.Count,
                 Total = preparacion.Total,
                 Posiciones = coordenadas.Select(CrearPosicion).ToList()
@@ -120,10 +117,10 @@ namespace SistemaEventos.Application.Servicios
                         Error<T>($"La posición '{posicion}' no es válida. Use el formato fila-columna, por ejemplo 1-5.", 400));
                 }
 
-                if (fila < 1 || fila > Filas || columna < 1 || columna > Columnas)
+                if (!CupoAsientos.EstaEnCuadricula(fila, columna))
                 {
                     return Preparacion<T>.Fallida(
-                        Error<T>($"La posición {fila}-{columna} está fuera del rango de 1 a {Filas}.", 400));
+                        Error<T>($"La posición {fila}-{columna} está fuera del rango de 1 a {CupoAsientos.Filas}.", 400));
                 }
 
                 var coordenada = new Coordenada(fila, columna);
@@ -143,16 +140,35 @@ namespace SistemaEventos.Application.Servicios
                     Error<T>("Debe seleccionar al menos un asiento.", 400));
             }
 
-            if (coordenadas.Count > MaximoAsientos)
+            if (coordenadas.Count > CupoAsientos.Maximo)
             {
                 return Preparacion<T>.Fallida(
-                    Error<T>($"No puede seleccionar más de {MaximoAsientos} asientos.", 400));
+                    Error<T>($"No puede seleccionar más de {CupoAsientos.Maximo} asientos.", 400));
             }
 
-            if (coordenadas.Count > 0 && coordenadas.Count > evento.Capacidad)
+            if (exigirAlMenosUna)
             {
-                return Preparacion<T>.Fallida(
-                    Error<T>($"No puede seleccionar más de {evento.Capacidad} asientos.", 400));
+                foreach (var coordenada in coordenadas)
+                {
+                    if (!CupoAsientos.PosicionPermitida(
+                        coordenada.Fila,
+                        coordenada.Columna,
+                        evento.Capacidad))
+                    {
+                        return Preparacion<T>.Fallida(
+                            Error<T>(CupoAsientos.MensajeFueraDeCupo, 409));
+                    }
+                }
+
+                var vendidos = await _compraRepository.ObtenerAsientosVendidosAsync(
+                    evento.Id,
+                    cancellationToken);
+
+                if (vendidos.Count + coordenadas.Count > evento.Capacidad)
+                {
+                    return Preparacion<T>.Fallida(
+                        Error<T>(CupoAsientos.MensajeCapacidadInsuficiente, 409));
+                }
             }
 
             var total = 0;
@@ -179,21 +195,27 @@ namespace SistemaEventos.Application.Servicios
             IReadOnlySet<Coordenada> ocupados)
         {
             var marcadas = seleccionadas.ToHashSet();
-            var asientos = new List<AsientoDisponibleDto>(MaximoAsientos);
+            var asientos = new List<AsientoDisponibleDto>(CupoAsientos.Maximo);
 
-            for (var fila = 1; fila <= Filas; fila++)
+            for (var fila = 1; fila <= CupoAsientos.Filas; fila++)
             {
-                for (var columna = 1; columna <= Columnas; columna++)
+                for (var columna = 1; columna <= CupoAsientos.Columnas; columna++)
                 {
                     var coordenada = new Coordenada(fila, columna);
+                    var habilitado = CupoAsientos.PosicionPermitida(
+                        fila,
+                        columna,
+                        evento.Capacidad);
+                    var ocupado = ocupados.Contains(coordenada);
 
                     asientos.Add(new AsientoDisponibleDto
                     {
                         Fila = fila,
                         Columna = columna,
                         Etiqueta = CrearEtiqueta(coordenada),
-                        Seleccionado = marcadas.Contains(coordenada),
-                        Ocupado = ocupados.Contains(coordenada)
+                        Seleccionado = habilitado && !ocupado && marcadas.Contains(coordenada),
+                        Ocupado = ocupado,
+                        Habilitado = habilitado
                     });
                 }
             }
